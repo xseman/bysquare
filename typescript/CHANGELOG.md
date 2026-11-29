@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.1.4](https://github.com/xseman/bysquare/compare/typescript/v4.1.3...typescript/v4.1.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* harden header, base32hex, and short-input decoding in Go and TypeScript ([#167](https://github.com/xseman/bysquare/issues/167)) ([7bd29ea](https://github.com/xseman/bysquare/commit/7bd29eaa89da8b38d7d3b10ddee348738050315d))
+* harden invoice and pay validation across TypeScript and Go ([#169](https://github.com/xseman/bysquare/issues/169)) ([c3eb44e](https://github.com/xseman/bysquare/commit/c3eb44e6f5340c0ab69eb21782b90c30ead52946))
+* **typescript:** read the CLI version from package.json and reject prototype keys as spec version ([#168](https://github.com/xseman/bysquare/issues/168)) ([9b88ec4](https://github.com/xseman/bysquare/commit/9b88ec42974cab16bf234bf90f4ddb8d2583927a))
+* **typescript:** serialize enum key names for standing orders and direct debits ([#166](https://github.com/xseman/bysquare/issues/166)) ([468d9e1](https://github.com/xseman/bysquare/commit/468d9e1d75737a7c759b67dee8389cbcbc1e950b))
+
 ## [4.1.3](https://github.com/xseman/bysquare/compare/typescript/v4.1.2...typescript/v4.1.3) (2026-11-26)
 
 

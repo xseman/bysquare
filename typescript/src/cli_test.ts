@@ -139,13 +139,14 @@ for (
 	});
 }
 
-test("pay encode with invalid spec version", async () => {
-	for (const badVersion of ["9.9.9", "toString"]) {
-		const result = await runCli(["pay", "encode", "-s", badVersion, EXAMPLE_JSON]);
+test.each([
+	"9.9.9",
+	"toString",
+])("pay encode with invalid spec version %s", async (specVersion) => {
+	const result = await runCli(["pay", "encode", "-s", specVersion, EXAMPLE_JSON]);
 
-		expect(result.exitCode).toBe(1);
-		expect(result.stderr).toContain("unsupported spec version");
-	}
+	expect(result.exitCode).toBe(1);
+	expect(result.stderr).toContain("unsupported spec version");
 });
 
 test("pay encode with missing file", async () => {

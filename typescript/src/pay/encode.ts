@@ -27,7 +27,9 @@ function resolveEnumNumber<T extends Record<string, number>>(
 	value: keyof T | number | undefined,
 ): string | undefined {
 	if (typeof value === "string") {
-		return Object.hasOwn(map, value) ? map[value as keyof T].toString() : undefined;
+		return Object.hasOwn(map, value)
+			? map[value as keyof T].toString()
+			: undefined;
 	}
 
 	return value?.toString();

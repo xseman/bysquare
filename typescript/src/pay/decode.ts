@@ -1,6 +1,7 @@
 import * as base32hex from "../base32hex.js";
 import { crc32 } from "../crc32.js";
 import {
+	decodeCount,
 	decodeNumber,
 	decodeString,
 } from "../field.js";
@@ -87,7 +88,7 @@ export function deserialize(tabString: string): DataModel {
 	const invoiceId = decodeString(next());
 	// A count never exceeds the fields left; a foreign payload (an invoice fed
 	// to this decoder) would otherwise ask for millions of empty payments.
-	const paymentsCount = Math.min(Number(next()), data.length);
+	const paymentsCount = decodeCount(next(), data.length);
 
 	const payments = new Array<Payment>();
 
@@ -104,7 +105,7 @@ export function deserialize(tabString: string): DataModel {
 		const paymentNote = decodeString(next());
 
 		// Bank accounts
-		const bankAccountsCount = Math.min(Number(next()), data.length);
+		const bankAccountsCount = decodeCount(next(), data.length);
 		const bankAccounts: BankAccount[] = [];
 
 		for (let j = 0; j < bankAccountsCount; j++) {
@@ -238,6 +239,13 @@ export function decode(qr: string): DataModel {
 	// Loose, as in the Go implementation: a scanner or a user may hand the
 	// string over in lower case.
 	const bytes = base32hex.decode(qr, true);
+
+	if (bytes.byteLength < 4) {
+		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
+			error: "Input is shorter than the header and payload length",
+		});
+	}
+
 	const headerBytes = bytes.slice(0, 2);
 	const headerData = decodeHeader(headerBytes);
 

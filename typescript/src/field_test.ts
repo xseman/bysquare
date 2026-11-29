@@ -4,6 +4,7 @@ import {
 } from "bun:test";
 
 import {
+	decodeCount,
 	formatAccountCode,
 	formatDecimal,
 	isValidAmount,
@@ -101,4 +102,20 @@ test.each([
 
 test("formatAccountCode leaves a missing value out", () => {
 	expect(formatAccountCode(undefined)).toBeUndefined();
+});
+
+test.each([
+	["3", 3],
+	["+3", 3],
+	["004", 4],
+	["9", 5],
+	["", 0],
+	[undefined, 0],
+	["-1", 0],
+	["1.5", 0],
+	[" 3", 0],
+	["0x10", 0],
+	["1e2", 0],
+])("decodeCount reads %p capped at 5 as %p", (value, expected) => {
+	expect(decodeCount(value, 5)).toBe(expected);
 });

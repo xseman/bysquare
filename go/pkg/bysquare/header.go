@@ -90,7 +90,7 @@ func DecodeHeader(header []byte) Header {
 // @see 3.9.2.
 // @see 3.11.
 func BuildPayloadLength(length int) ([]byte, error) {
-	if length >= MaxCompressedSize {
+	if length < 0 || length >= MaxCompressedSize {
 		return nil, &EncodeError{
 			Message:    EncodeErrorMessage.HeaderDataSize,
 			Extensions: map[string]any{"actualSize": length, "allowedSize": MaxCompressedSize},

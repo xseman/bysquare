@@ -202,6 +202,18 @@ describe("decode", () => {
 		expect(decoded.paymentMeans).toBe(3);
 	});
 
+	test("rejects empty or short input before reading header", () => {
+		expect(() => decode("")).toThrow("LZMA decompression failed");
+		expect(() => decode("2000")).toThrow("LZMA decompression failed");
+	});
+
+	test("treats fractional tax count as zero", () => {
+		const payload = "\t".repeat(36) + "1.5";
+		const decoded = deserialize(payload, InvoiceDocumentType.Invoice);
+
+		expect(decoded.taxCategorySummaries).toEqual([]);
+	});
+
 	test("rejects QR string with bysquareType != 1", () => {
 		const payModel = {
 			invoiceId: "",

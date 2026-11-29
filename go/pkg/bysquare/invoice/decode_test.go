@@ -1,8 +1,11 @@
 package invoice
 
 import (
+	"errors"
 	"strings"
 	"testing"
+
+	"github.com/xseman/bysquare/go/pkg/bysquare"
 )
 
 func TestDecodeInvalidInput(t *testing.T) {
@@ -24,6 +27,15 @@ func TestDecodeInvalidInput(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("empty input reports short-input error", func(t *testing.T) {
+		_, err := Decode("")
+
+		var decodeErr *bysquare.DecodeError
+		if !errors.As(err, &decodeErr) || decodeErr.Message != bysquare.DecodeErrorMessage.LZMADecompressionFailed {
+			t.Fatalf("got %v, want DecodeError %q", err, bysquare.DecodeErrorMessage.LZMADecompressionFailed)
+		}
+	})
 }
 
 func TestDeserializeCapsTaxCount(t *testing.T) {

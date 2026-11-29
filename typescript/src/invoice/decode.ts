@@ -1,6 +1,7 @@
 import * as base32hex from "../base32hex.js";
 import { crc32 } from "../crc32.js";
 import {
+	decodeCount,
 	decodeNumber,
 	decodeString,
 } from "../field.js";
@@ -134,7 +135,7 @@ export function deserialize(
 		: undefined;
 
 	// Tax category summaries
-	const taxCount = Math.min(Number(next() ?? "0"), data.length);
+	const taxCount = decodeCount(next(), data.length);
 	const taxCategorySummaries: TaxCategorySummary[] = [];
 
 	for (let t = 0; t < taxCount; t++) {
@@ -192,6 +193,13 @@ export function decode(qr: string): DataModel {
 	// Loose, as in the Go implementation: a scanner or a user may hand the
 	// string over in lower case.
 	const bytes = base32hex.decode(qr, true);
+
+	if (bytes.byteLength < 4) {
+		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
+			error: "Input is shorter than the header and payload length",
+		});
+	}
+
 	const headerBytes = bytes.slice(0, 2);
 	const headerData = decodeHeader(headerBytes);
 

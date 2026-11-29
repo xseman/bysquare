@@ -203,6 +203,16 @@ describe("decode deserialization", () => {
 		expect(result.payments.length).toBeLessThanOrEqual(2);
 	});
 
+	test("treats fractional counts as zero", () => {
+		const result = deserialize("\t1.5\t");
+
+		expect(result.payments).toEqual([]);
+	});
+
+	test("rejects input shorter than header and payload length", () => {
+		expect(() => decode("0000")).toThrow("LZMA decompression failed");
+	});
+
 	test("deserializes payment order", () => {
 		const result = deserialize(PAYMENT_ORDER_SERIALIZED);
 		expect(result).toEqual(PAYMENT_ORDER_FIXTURE);

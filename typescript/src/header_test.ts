@@ -128,6 +128,16 @@ describe("buildBysquareHeader", () => {
 			input: [0x00, 0x00, 0x00, 0xFF],
 			error: EncodeErrorMessage.Reserved,
 		},
+		{
+			name: "NaN type",
+			input: [NaN, 0x00, 0x00, 0x00],
+			error: EncodeErrorMessage.BySquareType,
+		},
+		{
+			name: "fractional version",
+			input: [0x00, 1.5, 0x00, 0x00],
+			error: EncodeErrorMessage.Version,
+		},
 	];
 
 	test.each(invalidHeaderTestCases)("throws for $name", ({ input, error }) => {
@@ -255,6 +265,12 @@ describe("buildPayloadLength", () => {
 	test("throws for a length past 16 bits", () => {
 		expect(() => {
 			buildPayloadLength(65_536);
+		}).toThrow(EncodeError);
+	});
+
+	test.each([-1, NaN, 1.5, Infinity])("throws for invalid length %p", (length) => {
+		expect(() => {
+			buildPayloadLength(length);
 		}).toThrow(EncodeError);
 	});
 

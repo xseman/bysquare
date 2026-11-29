@@ -438,6 +438,13 @@ func TestDecodeAutoMissingArg(t *testing.T) {
 	}
 }
 
+func TestDecodeAutoShortInput(t *testing.T) {
+	err := cmdDecodeAuto([]string{""}, discard())
+	if err == nil || !strings.Contains(err.Error(), "input too short") {
+		t.Errorf("got %v, want input too short", err)
+	}
+}
+
 func TestPayMissingSubcommand(t *testing.T) {
 	_, stderr, exitCode := runCLI(t, []string{"pay"}, "")
 

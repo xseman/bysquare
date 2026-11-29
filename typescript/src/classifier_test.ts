@@ -86,6 +86,10 @@ describe("classifier", () => {
 				expect(result).toEqual([]);
 			});
 
+			test.each([Infinity, -Infinity, NaN, -1, 1.5])("handles non-positive or non-integer %p", (value) => {
+				expect(decodeOptions(value)).toEqual([]);
+			});
+
 			test("round trip with encoding", () => {
 				const original = [Month.January, Month.June, Month.November];
 				const encoded = encodeOptions(original);

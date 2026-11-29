@@ -6,9 +6,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CLI_PATH = join(import.meta.dir, "cli.ts");
-const PKG_VERSION: string = JSON.parse(
-	readFileSync(join(import.meta.dir, "../package.json"), "utf8"),
-).version;
+const PACKAGE_PATH = join(import.meta.dir, "../package.json");
+const PACKAGE_TEXT = readFileSync(PACKAGE_PATH, "utf8");
+const PACKAGE_JSON = JSON.parse(PACKAGE_TEXT);
+const PKG_VERSION: string = PACKAGE_JSON.version;
 const EXAMPLE_JSON = join(import.meta.dir, "../../examples/cli/example.json");
 const EXAMPLE_JSONL = join(import.meta.dir, "../../examples/cli/example.jsonl");
 

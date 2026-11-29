@@ -22,9 +22,10 @@ import {
 } from "./pay/encode.js";
 import { Version } from "./types.js";
 
-const version: string = JSON.parse(
-	readFileSync(new URL("../package.json", import.meta.url), "utf8"),
-).version;
+const packageUrl = new URL("../package.json", import.meta.url);
+const packageText = readFileSync(packageUrl, "utf8");
+const packageJson = JSON.parse(packageText);
+const version: string = packageJson.version;
 
 const usage = `bysquare - Slovak BySquare QR standard
 

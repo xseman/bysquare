@@ -22,7 +22,10 @@ import {
 } from "./pay/encode.js";
 import { Version } from "./types.js";
 
-const version = "3.2.0";
+const packageUrl = new URL("../package.json", import.meta.url);
+const packageText = readFileSync(packageUrl, "utf8");
+const packageJson = JSON.parse(packageText);
+const version: string = packageJson.version;
 
 const usage = `bysquare - Slovak BySquare QR standard
 
@@ -136,7 +139,7 @@ async function cmdPayEncode(args: string[]): Promise<void> {
 	}
 
 	const versionStr = parsed.values["spec-version"] as keyof typeof Version;
-	if (!(versionStr in Version)) {
+	if (!Object.hasOwn(Version, versionStr)) {
 		console.error("Error: unsupported spec version:", parsed.values["spec-version"]);
 		process.exit(1);
 	}
@@ -234,7 +237,7 @@ async function cmdInvoiceEncode(args: string[]): Promise<void> {
 	}
 
 	const versionStr = parsed.values["spec-version"] as keyof typeof Version;
-	if (!(versionStr in Version)) {
+	if (!Object.hasOwn(Version, versionStr)) {
 		console.error("Error: unsupported spec version:", parsed.values["spec-version"]);
 		process.exit(1);
 	}

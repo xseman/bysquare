@@ -2,9 +2,14 @@ import {
 	expect,
 	test,
 } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CLI_PATH = join(import.meta.dir, "cli.ts");
+const PACKAGE_PATH = join(import.meta.dir, "../package.json");
+const PACKAGE_TEXT = readFileSync(PACKAGE_PATH, "utf8");
+const PACKAGE_JSON = JSON.parse(PACKAGE_TEXT);
+const PKG_VERSION: string = PACKAGE_JSON.version;
 const EXAMPLE_JSON = join(import.meta.dir, "../../examples/cli/example.json");
 const EXAMPLE_JSONL = join(import.meta.dir, "../../examples/cli/example.jsonl");
 
@@ -47,7 +52,7 @@ test("version command", async () => {
 	const result = await runCli(["version"]);
 
 	expect(result.exitCode).toBe(0);
-	expect(result.stdout).toContain("bysquare version");
+	expect(result.stdout).toBe(`bysquare version ${PKG_VERSION}`);
 });
 
 test("help command", async () => {
@@ -135,8 +140,11 @@ for (
 	});
 }
 
-test("pay encode with invalid spec version", async () => {
-	const result = await runCli(["pay", "encode", "-s", "9.9.9", EXAMPLE_JSON]);
+test.each([
+	"9.9.9",
+	"toString",
+])("pay encode with invalid spec version %s", async (specVersion) => {
+	const result = await runCli(["pay", "encode", "-s", specVersion, EXAMPLE_JSON]);
 
 	expect(result.exitCode).toBe(1);
 	expect(result.stderr).toContain("unsupported spec version");

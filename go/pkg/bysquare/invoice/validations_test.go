@@ -144,6 +144,114 @@ func TestValidateDataModel(t *testing.T) {
 			}(),
 			wantErr: true,
 		},
+		{
+			name: "invalid documentType",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.DocumentType = InvoiceDocumentType(5)
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "currRate NaN",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.ForeignCurrencyCode = "USD"
+				m.CurrRate = math.NaN()
+				m.ReferenceCurrRate = 1
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "referenceCurrRate Inf",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.ForeignCurrencyCode = "USD"
+				m.CurrRate = 1.1
+				m.ReferenceCurrRate = math.Inf(1)
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "invoicedQuantity NaN",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.NumberOfInvoiceLines = nil
+				m.SingleInvoiceLine = &SingleInvoiceLine{
+					ItemName:         "Service",
+					InvoicedQuantity: math.NaN(),
+				}
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "taxExclusiveAmount NaN",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.TaxCategorySummaries[0].TaxExclusiveAmount = math.NaN()
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "taxAmount Inf",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.TaxCategorySummaries[0].TaxAmount = math.Inf(1)
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "alreadyClaimedTaxExclusiveAmount Inf",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.TaxCategorySummaries[0].AlreadyClaimedTaxExclusiveAmount = math.Inf(-1)
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "alreadyClaimedTaxAmount NaN",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.TaxCategorySummaries[0].AlreadyClaimedTaxAmount = math.NaN()
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "payableRoundingAmount NaN",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.MonetarySummary.PayableRoundingAmount = math.NaN()
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "paidDepositsAmount Inf",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.MonetarySummary.PaidDepositsAmount = math.Inf(1)
+
+				return m
+			}(),
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {

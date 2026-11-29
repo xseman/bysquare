@@ -72,7 +72,7 @@ export function validateSimplePayment(
 		throw new ValidationError(ErrorMessages.Amount, `${path}.maxAmount`);
 	}
 
-	if (simplePayment.currencyCode && !CURRENCY_CODE_REGEX.test(simplePayment.currencyCode)) {
+	if (!CURRENCY_CODE_REGEX.test(simplePayment.currencyCode ?? "")) {
 		throw new ValidationError(
 			ErrorMessages.CurrencyCode,
 			`${path}.currencyCode`,

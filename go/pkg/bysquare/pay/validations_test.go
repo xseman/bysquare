@@ -52,6 +52,24 @@ func TestValidateDataModel(t *testing.T) {
 			wantErr: true,
 		},
 		{
+			name: "empty currency code",
+			model: DataModel{
+				Payments: []Payment{{
+					Type: PaymentOptionsPaymentOrder,
+					SimplePayment: SimplePayment{
+						Amount:       100,
+						CurrencyCode: "",
+						BankAccounts: []BankAccount{
+							{IBAN: "SK9611000000002918599669"},
+						},
+						Beneficiary: Beneficiary{Name: "Test"},
+					},
+				}},
+			},
+			version: bysquare.Version120,
+			wantErr: true,
+		},
+		{
 			name: "invalid currency code",
 			model: DataModel{
 				Payments: []Payment{{

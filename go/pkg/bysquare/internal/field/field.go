@@ -132,8 +132,8 @@ func ParseFloat(s string) float64 {
 }
 
 var (
-	// IBAN regex: 2 letters + 2 digits + up to 30 alphanumeric.
-	ibanRegex = regexp.MustCompile(`^[A-Z]{2}\d{2}[A-Z0-9]{1,30}$`)
+	// IBAN regex: 2 letters + 2 digits + 11 to 30 alphanumeric (15 to 34 chars, ISO 13616).
+	ibanRegex = regexp.MustCompile(`^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$`)
 
 	// BIC regex: 4 letters + 2 letters + 2 alphanumeric + optional 3 alphanumeric
 	bicRegex = regexp.MustCompile(`^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$`)

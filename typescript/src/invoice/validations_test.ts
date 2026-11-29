@@ -86,6 +86,12 @@ describe("validateDataModel", () => {
 			});
 			expect(() => validateDataModel(model)).toThrow(ValidationError);
 		});
+
+		test("rejects missing monetarySummary", () => {
+			const model = { ...buildInvoiceDataModel(), monetarySummary: undefined } as unknown as DataModel;
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
 	});
 
 	describe("currency code format", () => {
@@ -237,6 +243,40 @@ describe("validateDataModel", () => {
 			});
 			expect(() => validateDataModel(model)).toThrow(ValidationError);
 		});
+
+		test("rejects empty itemName", () => {
+			const model = buildInvoiceDataModel({
+				numberOfInvoiceLines: undefined,
+				singleInvoiceLine: {
+					itemName: "",
+				},
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+
+		test("rejects empty itemEanCode", () => {
+			const model = buildInvoiceDataModel({
+				numberOfInvoiceLines: undefined,
+				singleInvoiceLine: {
+					itemEanCode: "",
+				},
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+
+		test.each([NaN, Infinity, -Infinity])("rejects invoicedQuantity %p", (value) => {
+			const model = buildInvoiceDataModel({
+				numberOfInvoiceLines: undefined,
+				singleInvoiceLine: {
+					itemName: "Test",
+					invoicedQuantity: value,
+				},
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
 	});
 
 	describe("tax category summaries", () => {
@@ -321,5 +361,93 @@ describe("validateDataModel", () => {
 				expect(() => validateDataModel(model)).not.toThrow();
 			});
 		}
+
+		test.each([-1, 5, 1.5, NaN, undefined])("rejects invalid documentType %p", (value) => {
+			const model = buildInvoiceDataModel({
+				documentType: value as unknown as InvoiceDocumentType,
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+	});
+
+	describe("numeric field validation", () => {
+		test.each([NaN, Infinity, -Infinity])("rejects non-finite currRate %p", (value) => {
+			const model = buildInvoiceDataModel({
+				foreignCurrencyCode: "USD",
+				currRate: value,
+				referenceCurrRate: 1,
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+
+		test.each([NaN, Infinity, -Infinity])("rejects non-finite referenceCurrRate %p", (value) => {
+			const model = buildInvoiceDataModel({
+				foreignCurrencyCode: "USD",
+				currRate: 1.08,
+				referenceCurrRate: value,
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+
+		test.each([NaN, Infinity, -Infinity])("rejects non-finite tax amounts %p", (value) => {
+			const exclusive = buildInvoiceDataModel({
+				taxCategorySummaries: [{
+					classifiedTaxCategory: 0.2,
+					taxExclusiveAmount: value,
+					taxAmount: 20,
+				}],
+			});
+			const tax = buildInvoiceDataModel({
+				taxCategorySummaries: [{
+					classifiedTaxCategory: 0.2,
+					taxExclusiveAmount: 100,
+					taxAmount: value,
+				}],
+			});
+			const claimedExclusive = buildInvoiceDataModel({
+				taxCategorySummaries: [{
+					classifiedTaxCategory: 0.2,
+					taxExclusiveAmount: 100,
+					taxAmount: 20,
+					alreadyClaimedTaxExclusiveAmount: value,
+				}],
+			});
+			const claimedTax = buildInvoiceDataModel({
+				taxCategorySummaries: [{
+					classifiedTaxCategory: 0.2,
+					taxExclusiveAmount: 100,
+					taxAmount: 20,
+					alreadyClaimedTaxAmount: value,
+				}],
+			});
+
+			expect(() => validateDataModel(exclusive)).toThrow(ValidationError);
+			expect(() => validateDataModel(tax)).toThrow(ValidationError);
+			expect(() => validateDataModel(claimedExclusive)).toThrow(ValidationError);
+			expect(() => validateDataModel(claimedTax)).toThrow(ValidationError);
+		});
+
+		test.each([NaN, Infinity, -Infinity])("rejects non-finite monetarySummary amounts %p", (value) => {
+			const rounding = buildInvoiceDataModel({
+				monetarySummary: { payableRoundingAmount: value },
+			});
+			const deposits = buildInvoiceDataModel({
+				monetarySummary: { paidDepositsAmount: value },
+			});
+
+			expect(() => validateDataModel(rounding)).toThrow(ValidationError);
+			expect(() => validateDataModel(deposits)).toThrow(ValidationError);
+		});
+
+		test.each([-1, 1.5, NaN, Infinity])("rejects invalid paymentMeans %p", (value) => {
+			const model = buildInvoiceDataModel({
+				paymentMeans: value,
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
 	});
 });

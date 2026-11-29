@@ -1,9 +1,13 @@
 import { ValidationError } from "../errors.js";
 import { isValidDate } from "../field.js";
-import type { DataModel } from "./types.js";
+import {
+	type DataModel,
+	InvoiceDocumentType,
+} from "./types.js";
 
 const ErrorMessages = {
 	Required: "Field is required.",
+	DocumentType: "Invalid documentType. Must be an integer in range [0, 4].",
 	CurrencyCode: "Invalid currency code. Must be 3 uppercase letters (ISO 4217).",
 	CountryCode: "Invalid country code. Must be 3 uppercase letters.",
 	ForeignCurrencyGroup: "When any of foreignCurrencyCode, currRate, or referenceCurrRate is set, all three are required.",
@@ -11,6 +15,8 @@ const ErrorMessages = {
 	ItemChoice: "Exactly one of itemName or itemEanCode must be set.",
 	TaxCategorySummariesEmpty: "At least one tax category summary is required.",
 	ClassifiedTaxCategory: "classifiedTaxCategory must be a number in range [0, 1].",
+	FiniteNumber: "Field must be a finite number.",
+	PaymentMeans: "paymentMeans must be a non-negative integer.",
 	Date: "Invalid date. Make sure YYYYMMDD format is used.",
 	PeriodDateConsistency: "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
 	NumberOfInvoiceLinesPositive: "numberOfInvoiceLines must be a positive integer.",
@@ -30,7 +36,21 @@ function validateDate(value: string | undefined, path: string): void {
 	}
 }
 
+function validateFinite(value: number | undefined, path: string): void {
+	if (value !== undefined && !Number.isFinite(value)) {
+		throw new ValidationError(ErrorMessages.FiniteNumber, path);
+	}
+}
+
 export function validateDataModel(model: DataModel): void {
+	if (
+		!Number.isInteger(model.documentType)
+		|| model.documentType < 0
+		|| model.documentType > InvoiceDocumentType.AdvanceInvoice
+	) {
+		throw new ValidationError(ErrorMessages.DocumentType, "documentType");
+	}
+
 	validateRequired(model.invoiceId, "invoiceId");
 	validateRequired(model.issueDate, "issueDate");
 	validateDate(model.issueDate, "issueDate");
@@ -52,6 +72,9 @@ export function validateDataModel(model: DataModel): void {
 	if (hasForeign && !CURRENCY_CODE_REGEX.test(model.foreignCurrencyCode!)) {
 		throw new ValidationError(ErrorMessages.CurrencyCode, "foreignCurrencyCode");
 	}
+
+	validateFinite(model.currRate, "currRate");
+	validateFinite(model.referenceCurrRate, "referenceCurrRate");
 
 	// Supplier party
 	validateRequired(model.supplierParty, "supplierParty");
@@ -109,11 +132,13 @@ export function validateDataModel(model: DataModel): void {
 	// Single invoice line validation
 	if (model.singleInvoiceLine) {
 		const line = model.singleInvoiceLine;
-		const hasName = line.itemName !== undefined;
-		const hasEan = line.itemEanCode !== undefined;
+		const hasName = line.itemName !== undefined && line.itemName !== "";
+		const hasEan = line.itemEanCode !== undefined && line.itemEanCode !== "";
 		if (hasName === hasEan) {
 			throw new ValidationError(ErrorMessages.ItemChoice, "singleInvoiceLine.itemName");
 		}
+
+		validateFinite(line.invoicedQuantity, "singleInvoiceLine.invoicedQuantity");
 
 		const hasFrom = line.periodFromDate !== undefined;
 		const hasTo = line.periodToDate !== undefined;
@@ -152,5 +177,25 @@ export function validateDataModel(model: DataModel): void {
 				`${path}.classifiedTaxCategory`,
 			);
 		}
+
+		validateFinite(summary.taxExclusiveAmount, `${path}.taxExclusiveAmount`);
+		validateFinite(summary.taxAmount, `${path}.taxAmount`);
+		validateFinite(
+			summary.alreadyClaimedTaxExclusiveAmount,
+			`${path}.alreadyClaimedTaxExclusiveAmount`,
+		);
+		validateFinite(summary.alreadyClaimedTaxAmount, `${path}.alreadyClaimedTaxAmount`);
+	}
+
+	// Monetary summary
+	validateRequired(model.monetarySummary, "monetarySummary");
+	validateFinite(model.monetarySummary.payableRoundingAmount, "monetarySummary.payableRoundingAmount");
+	validateFinite(model.monetarySummary.paidDepositsAmount, "monetarySummary.paidDepositsAmount");
+
+	if (
+		model.paymentMeans !== undefined
+		&& (!Number.isSafeInteger(model.paymentMeans) || model.paymentMeans < 0)
+	) {
+		throw new ValidationError(ErrorMessages.PaymentMeans, "paymentMeans");
 	}
 }

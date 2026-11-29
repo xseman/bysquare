@@ -53,7 +53,7 @@ func ValidateSimplePayment(simplePayment Payment, path string, version bysquare.
 		return &bysquare.ValidationError{Message: errorMessages.Amount, Path: path + ".maxAmount"}
 	}
 
-	if simplePayment.CurrencyCode != "" && !field.IsValidCurrencyCode(string(simplePayment.CurrencyCode)) {
+	if !field.IsValidCurrencyCode(string(simplePayment.CurrencyCode)) {
 		return &bysquare.ValidationError{Message: errorMessages.CurrencyCode, Path: path + ".currencyCode"}
 	}
 

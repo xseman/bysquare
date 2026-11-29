@@ -30,6 +30,7 @@ export const CURRENCY_TEST_CASES = [
 	{ name: "EUR currency", currency: CurrencyCode.EUR, shouldPass: true },
 	{ name: "USD currency", currency: CurrencyCode.USD, shouldPass: true },
 	{ name: "CZK currency", currency: CurrencyCode.CZK, shouldPass: true },
+	{ name: "empty currency", currency: "" as CurrencyCode, shouldPass: false },
 	{ name: "invalid currency", currency: "NOTACURRENCY" as CurrencyCode, shouldPass: false },
 	{ name: "lowercase currency", currency: "eur" as CurrencyCode, shouldPass: false },
 ];

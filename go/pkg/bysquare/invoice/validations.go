@@ -11,6 +11,7 @@ import (
 
 var errorMessages = struct {
 	Required                     string
+	DocumentType                 string
 	CurrencyCode                 string
 	CountryCode                  string
 	ForeignCurrencyGroup         string
@@ -18,11 +19,13 @@ var errorMessages = struct {
 	ItemChoice                   string
 	TaxCategorySummariesEmpty    string
 	ClassifiedTaxCategory        string
+	FiniteNumber                 string
 	Date                         string
 	PeriodDateConsistency        string
 	NumberOfInvoiceLinesPositive string
 }{
 	Required:                     "Field is required.",
+	DocumentType:                 "Invalid documentType. Must be an integer in range [0, 4].",
 	CurrencyCode:                 "Invalid currency code. Must be 3 uppercase letters (ISO 4217).",
 	CountryCode:                  "Invalid country code. Must be 3 uppercase letters.",
 	ForeignCurrencyGroup:         "When any of foreignCurrencyCode, currRate, or referenceCurrRate is set, all three are required.",
@@ -30,6 +33,7 @@ var errorMessages = struct {
 	ItemChoice:                   "Exactly one of itemName or itemEanCode must be set.",
 	TaxCategorySummariesEmpty:    "At least one tax category summary is required.",
 	ClassifiedTaxCategory:        "classifiedTaxCategory must be a number in range [0, 1].",
+	FiniteNumber:                 "Field must be a finite number.",
 	Date:                         "Invalid date. Make sure YYYYMMDD format is used.",
 	PeriodDateConsistency:        "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
 	NumberOfInvoiceLinesPositive: "numberOfInvoiceLines must be a positive integer.",
@@ -59,9 +63,27 @@ func validateDate(value, path string) error {
 	return nil
 }
 
+func validateFinite(value float64, path string) error {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		return &bysquare.ValidationError{
+			Message: errorMessages.FiniteNumber,
+			Path:    path,
+		}
+	}
+
+	return nil
+}
+
 // ValidateDataModel validates the complete invoice data model. The first
 // field that fails is a [*bysquare.ValidationError] whose Path leads to it.
 func ValidateDataModel(model DataModel) error {
+	if model.DocumentType > InvoiceDocumentTypeAdvanceInvoice {
+		return &bysquare.ValidationError{
+			Message: errorMessages.DocumentType,
+			Path:    "documentType",
+		}
+	}
+
 	if err := validateRequired(model.InvoiceID, "invoiceId"); err != nil {
 		return err
 	}
@@ -106,6 +128,14 @@ func ValidateDataModel(model DataModel) error {
 			Message: errorMessages.CurrencyCode,
 			Path:    "foreignCurrencyCode",
 		}
+	}
+
+	if err := validateFinite(model.CurrRate, "currRate"); err != nil {
+		return err
+	}
+
+	if err := validateFinite(model.ReferenceCurrRate, "referenceCurrRate"); err != nil {
+		return err
 	}
 
 	// Supplier party
@@ -172,12 +202,38 @@ func ValidateDataModel(model DataModel) error {
 	}
 
 	for idx, summary := range model.TaxCategorySummaries {
+		prefix := "taxCategorySummaries[" + strconv.Itoa(idx) + "]"
+
 		if math.IsNaN(summary.ClassifiedTaxCategory) || summary.ClassifiedTaxCategory < 0 || summary.ClassifiedTaxCategory > 1 {
 			return &bysquare.ValidationError{
 				Message: errorMessages.ClassifiedTaxCategory,
-				Path:    "taxCategorySummaries[" + strconv.Itoa(idx) + "].classifiedTaxCategory",
+				Path:    prefix + ".classifiedTaxCategory",
 			}
 		}
+
+		if err := validateFinite(summary.TaxExclusiveAmount, prefix+".taxExclusiveAmount"); err != nil {
+			return err
+		}
+
+		if err := validateFinite(summary.TaxAmount, prefix+".taxAmount"); err != nil {
+			return err
+		}
+
+		if err := validateFinite(summary.AlreadyClaimedTaxExclusiveAmount, prefix+".alreadyClaimedTaxExclusiveAmount"); err != nil {
+			return err
+		}
+
+		if err := validateFinite(summary.AlreadyClaimedTaxAmount, prefix+".alreadyClaimedTaxAmount"); err != nil {
+			return err
+		}
+	}
+
+	if err := validateFinite(model.MonetarySummary.PayableRoundingAmount, "monetarySummary.payableRoundingAmount"); err != nil {
+		return err
+	}
+
+	if err := validateFinite(model.MonetarySummary.PaidDepositsAmount, "monetarySummary.paidDepositsAmount"); err != nil {
+		return err
 	}
 
 	return nil
@@ -195,6 +251,10 @@ func validateSingleInvoiceLine(line *SingleInvoiceLine) error {
 			Message: errorMessages.ItemChoice,
 			Path:    "singleInvoiceLine.itemName",
 		}
+	}
+
+	if err := validateFinite(line.InvoicedQuantity, "singleInvoiceLine.invoicedQuantity"); err != nil {
+		return err
 	}
 
 	hasFrom, hasTo := line.PeriodFromDate != "", line.PeriodToDate != ""

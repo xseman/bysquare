@@ -104,6 +104,11 @@ func TestIsValidIBAN(t *testing.T) {
 			valid: false,
 		},
 		{
+			name:  "too short with valid checksum",
+			iban:  "AA481",
+			valid: false,
+		},
+		{
 			name:  "invalid country code",
 			iban:  "XX3112000000198742637541",
 			valid: false,

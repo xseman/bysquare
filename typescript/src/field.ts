@@ -83,6 +83,14 @@ export function isValidAmount(amount: number): boolean {
 	return !printed.includes("e") && printed.length <= MAX_AMOUNT_LENGTH;
 }
 
+/**
+ * Reads a count field capped at max: 0 for an empty, unreadable or negative
+ * one, as Go's strconv.Atoi reads it.
+ */
+export function decodeCount(value: string | undefined, max: number): number {
+	return /^\+?\d+$/.test(value ?? "") ? Math.min(Number(value), max) : 0;
+}
+
 export function decodeNumber(value: string | undefined): number | undefined {
 	return value?.length ? Number(value) : undefined;
 }

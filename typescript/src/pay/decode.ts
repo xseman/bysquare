@@ -1,6 +1,7 @@
 import * as base32hex from "../base32hex.js";
 import { crc32 } from "../crc32.js";
 import {
+	decodeCount,
 	decodeNumber,
 	decodeString,
 } from "../field.js";
@@ -87,8 +88,7 @@ export function deserialize(tabString: string): DataModel {
 	const invoiceId = decodeString(next());
 	// A count never exceeds the fields left; a foreign payload (an invoice fed
 	// to this decoder) would otherwise ask for millions of empty payments.
-	const paymentsRaw = next() ?? "";
-	const paymentsCount = /^\d+$/.test(paymentsRaw) ? Math.min(Number(paymentsRaw), data.length) : 0;
+	const paymentsCount = decodeCount(next(), data.length);
 
 	const payments = new Array<Payment>();
 
@@ -105,10 +105,7 @@ export function deserialize(tabString: string): DataModel {
 		const paymentNote = decodeString(next());
 
 		// Bank accounts
-		const bankAccountsRaw = next() ?? "";
-		const bankAccountsCount = /^\d+$/.test(bankAccountsRaw)
-			? Math.min(Number(bankAccountsRaw), data.length)
-			: 0;
+		const bankAccountsCount = decodeCount(next(), data.length);
 		const bankAccounts: BankAccount[] = [];
 
 		for (let j = 0; j < bankAccountsCount; j++) {

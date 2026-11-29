@@ -1,6 +1,7 @@
 import * as base32hex from "../base32hex.js";
 import { crc32 } from "../crc32.js";
 import {
+	decodeCount,
 	decodeNumber,
 	decodeString,
 } from "../field.js";
@@ -134,8 +135,7 @@ export function deserialize(
 		: undefined;
 
 	// Tax category summaries
-	const taxCountRaw = next() ?? "";
-	const taxCount = /^\d+$/.test(taxCountRaw) ? Math.min(Number(taxCountRaw), data.length) : 0;
+	const taxCount = decodeCount(next(), data.length);
 	const taxCategorySummaries: TaxCategorySummary[] = [];
 
 	for (let t = 0; t < taxCount; t++) {

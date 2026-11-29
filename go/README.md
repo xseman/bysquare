@@ -286,7 +286,7 @@ char* bysquare_version();
 Always call `bysquare_free()` on returned strings to prevent memory leaks:
 
 ```python
-result = lib.bysquare_pay_encode(data, -1)
+result = lib.bysquare_pay_encode(data)
 # Use result...
 lib.bysquare_free(result)  # Important!
 ```

@@ -87,7 +87,8 @@ export function deserialize(tabString: string): DataModel {
 	const invoiceId = decodeString(next());
 	// A count never exceeds the fields left; a foreign payload (an invoice fed
 	// to this decoder) would otherwise ask for millions of empty payments.
-	const paymentsCount = Math.min(Number(next()), data.length);
+	const paymentsRaw = next() ?? "";
+	const paymentsCount = /^\d+$/.test(paymentsRaw) ? Math.min(Number(paymentsRaw), data.length) : 0;
 
 	const payments = new Array<Payment>();
 
@@ -104,7 +105,10 @@ export function deserialize(tabString: string): DataModel {
 		const paymentNote = decodeString(next());
 
 		// Bank accounts
-		const bankAccountsCount = Math.min(Number(next()), data.length);
+		const bankAccountsRaw = next() ?? "";
+		const bankAccountsCount = /^\d+$/.test(bankAccountsRaw)
+			? Math.min(Number(bankAccountsRaw), data.length)
+			: 0;
 		const bankAccounts: BankAccount[] = [];
 
 		for (let j = 0; j < bankAccountsCount; j++) {
@@ -238,6 +242,13 @@ export function decode(qr: string): DataModel {
 	// Loose, as in the Go implementation: a scanner or a user may hand the
 	// string over in lower case.
 	const bytes = base32hex.decode(qr, true);
+
+	if (bytes.byteLength < 4) {
+		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
+			error: "Input is shorter than the header and payload length",
+		});
+	}
+
 	const headerBytes = bytes.slice(0, 2);
 	const headerData = decodeHeader(headerBytes);
 

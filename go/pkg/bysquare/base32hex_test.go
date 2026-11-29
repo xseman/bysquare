@@ -261,13 +261,28 @@ func TestDecodeBase32HexInvalidInput(t *testing.T) {
 			name:  "invalid character in middle",
 			input: "AB$C",
 		},
+		{
+			name:  "newline in input",
+			input: "00\n00",
+		},
+		{
+			name:  "carriage return in input",
+			input: "00\r00",
+		},
+		{
+			name:  "trailing newline on 7-char input",
+			input: "0000000\n",
+		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := DecodeBase32Hex(tc.input, false)
-			if err == nil {
-				t.Error("expected error for invalid input, got nil")
+			if _, err := DecodeBase32Hex(tc.input, false); err == nil {
+				t.Error("expected error for invalid input in strict mode, got nil")
+			}
+
+			if _, err := DecodeBase32Hex(tc.input, true); err == nil {
+				t.Error("expected error for invalid input in loose mode, got nil")
 			}
 		})
 	}

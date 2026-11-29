@@ -81,11 +81,14 @@ export function decode(
 ): Uint8Array {
 	if (isLoose) {
 		input = input.toUpperCase();
-		const paddingNeeded = (8 - (input.length % 8)) % 8;
-		input += "=".repeat(paddingNeeded);
 	}
 
 	input = input.replace(/=+$/, "");
+
+	const rem = input.length % 8;
+	if (rem === 1 || rem === 3 || rem === 6) {
+		throw new Error("Invalid base32hex string");
+	}
 
 	const output = Array<number>();
 	let buffer = 0;

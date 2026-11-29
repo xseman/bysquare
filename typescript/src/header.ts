@@ -109,16 +109,16 @@ export function buildBysquareHeader(
 		0x00, 0x00
 	],
 ): number[] {
-	if (header[0] < 0 || header[0] > 15) {
+	if (!Number.isInteger(header[0]) || header[0] < 0 || header[0] > 15) {
 		throw new EncodeError(EncodeErrorMessage.BySquareType, { invalidValue: header[0] });
 	}
-	if (header[1] < 0 || header[1] > 15) {
+	if (!Number.isInteger(header[1]) || header[1] < 0 || header[1] > 15) {
 		throw new EncodeError(EncodeErrorMessage.Version, { invalidValue: header[1] });
 	}
-	if (header[2] < 0 || header[2] > 15) {
+	if (!Number.isInteger(header[2]) || header[2] < 0 || header[2] > 15) {
 		throw new EncodeError(EncodeErrorMessage.DocumentType, { invalidValue: header[2] });
 	}
-	if (header[3] < 0 || header[3] > 15) {
+	if (!Number.isInteger(header[3]) || header[3] < 0 || header[3] > 15) {
 		throw new EncodeError(EncodeErrorMessage.Reserved, { invalidValue: header[3] });
 	}
 
@@ -189,7 +189,7 @@ export function decodeHeader(header: Uint8Array): Header {
  * @see 3.11.
  */
 export function buildPayloadLength(length: number): Uint8Array {
-	if (length >= MAX_COMPRESSED_SIZE) {
+	if (!Number.isInteger(length) || length < 0 || length >= MAX_COMPRESSED_SIZE) {
 		throw new EncodeError(EncodeErrorMessage.HeaderDataSize, {
 			actualSize: length,
 			allowedSize: MAX_COMPRESSED_SIZE,

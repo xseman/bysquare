@@ -64,7 +64,7 @@ export function encodeOptions(options: number[]): number {
 export function decodeOptions(sum: number): number[] {
 	const classifiers: number[] = [];
 
-	if (sum === 0) return [];
+	if (!Number.isSafeInteger(sum) || sum <= 0) return [];
 
 	// Find the position of the highest bit set
 	const totalOptions = Math.floor(Math.log2(sum)) + 1;

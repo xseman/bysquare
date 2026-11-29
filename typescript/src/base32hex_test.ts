@@ -157,4 +157,9 @@ describe("base32hex decoding", () => {
 		const invalidInput = "CPNM!";
 		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
 	});
+
+	test.each(["C", "CPN", "CPNMUO"])("rejects invalid unpadded length %p", (invalidInput) => {
+		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
+		expect(() => decode(invalidInput, true)).toThrow("Invalid base32hex string");
+	});
 });

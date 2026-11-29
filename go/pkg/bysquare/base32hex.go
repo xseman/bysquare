@@ -27,6 +27,10 @@ func DecodeBase32Hex(input string, loose bool) ([]byte, error) {
 		return []byte{}, nil
 	}
 
+	if strings.ContainsAny(input, "\r\n") {
+		return nil, ErrInvalidBase32Hex
+	}
+
 	// Loose mode: normalize to uppercase and add padding if needed
 	if loose {
 		input = strings.ToUpper(input)

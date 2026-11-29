@@ -312,6 +312,10 @@ func cmdDecodeAuto(args []string, s streams) error {
 		return fmt.Errorf("decoding failed: invalid base32hex: %w", err)
 	}
 
+	if len(rawBytes) < 2 {
+		return errors.New("input too short")
+	}
+
 	header := bysquare.DecodeHeader(rawBytes)
 
 	switch header.BysquareType {

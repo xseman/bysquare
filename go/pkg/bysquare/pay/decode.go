@@ -155,6 +155,13 @@ func Decode(qr string) (DataModel, error) {
 		return DataModel{}, err
 	}
 
+	if len(bytes) < 4 {
+		return DataModel{}, &bysquare.DecodeError{
+			Message:    bysquare.DecodeErrorMessage.LZMADecompressionFailed,
+			Extensions: map[string]any{"error": "Input is shorter than the header and payload length"},
+		}
+	}
+
 	headerData := bysquare.DecodeHeader(bytes)
 
 	if headerData.BysquareType != 0x00 {
@@ -168,13 +175,6 @@ func Decode(qr string) (DataModel, error) {
 		return DataModel{}, &bysquare.DecodeError{
 			Message:    bysquare.DecodeErrorMessage.UnsupportedVersion,
 			Extensions: map[string]any{"version": headerData.Version},
-		}
-	}
-
-	if len(bytes) < 4 {
-		return DataModel{}, &bysquare.DecodeError{
-			Message:    bysquare.DecodeErrorMessage.LZMADecompressionFailed,
-			Extensions: map[string]any{"error": "Input is shorter than the header and payload length"},
 		}
 	}
 

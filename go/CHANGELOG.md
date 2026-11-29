@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/xseman/bysquare/compare/go/v0.6.2...go/v0.7.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **go:** remove CompressLZMA, DecompressLZMA and IsValid* left exported in pkg/bysquare since v0.5.0
+
+### Bug Fixes
+
+* **go:** remove leftover pkg/bysquare lzma and validations files ([#164](https://github.com/xseman/bysquare/issues/164)) ([c057b41](https://github.com/xseman/bysquare/commit/c057b41bbab3ea4a5edb6152d6178753d5977abe))
+* harden header, base32hex, and short-input decoding in Go and TypeScript ([#167](https://github.com/xseman/bysquare/issues/167)) ([7bd29ea](https://github.com/xseman/bysquare/commit/7bd29eaa89da8b38d7d3b10ddee348738050315d))
+* harden invoice and pay validation across TypeScript and Go ([#169](https://github.com/xseman/bysquare/issues/169)) ([c3eb44e](https://github.com/xseman/bysquare/commit/c3eb44e6f5340c0ab69eb21782b90c30ead52946))
+
+
+### Documentation
+
+* **go:** pass the config argument in the FFI memory example ([ca87f24](https://github.com/xseman/bysquare/commit/ca87f24ff6b18f0471427c6bd9fdd4a18d91780c))
+
 ## [0.6.2](https://github.com/xseman/bysquare/compare/go/v0.6.1...go/v0.6.2) (2026-11-26)
 
 

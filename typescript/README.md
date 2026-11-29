@@ -426,14 +426,18 @@ console.log(invoice.supplierParty.partyName);
 
 `encode` validates the data model by default. Key validation rules:
 
-- `invoiceId` and `issueDate` are required
+- `documentType` must be an integer in range [0, 4]
+- `invoiceId`, `issueDate` and `monetarySummary` are required
+- Every decimal field must be a finite number (no `NaN` or `Infinity`)
+- `paymentMeans` must be a non-negative integer
 - `localCurrencyCode` must be a 3-letter uppercase code (ISO 4217)
 - Foreign currency fields (`foreignCurrencyCode`, `currRate`, `referenceCurrRate`)
   must all be present or all absent
 - Supplier party requires `partyName` and postal address with `streetName`,
   `cityName`, `postalZone`, and `country`
 - Customer party requires `partyName`
-- Exactly one of `numberOfInvoiceLines` or `singleInvoiceLine` must be set
+- Exactly one of `numberOfInvoiceLines` or `singleInvoiceLine` must be set,
+  and a single line has exactly one non-empty `itemName` or `itemEanCode`
 - At least one tax category summary is required with `classifiedTaxCategory`
   in range [0, 1]
 

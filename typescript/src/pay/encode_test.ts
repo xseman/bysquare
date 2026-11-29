@@ -42,7 +42,16 @@ import {
 	VALID_PAYMENT_ORDER,
 	WIRE_FORMAT_TEST_CASES,
 } from "./testdata/index.js";
-import { CurrencyCode } from "./types.js";
+import {
+	CurrencyCode,
+	type DirectDebit,
+	DirectDebitScheme,
+	DirectDebitType,
+	Month,
+	PaymentOptions,
+	Periodicity,
+	type StandingOrder,
+} from "./types.js";
 
 describe("encode basic functionality", () => {
 	test("encodes valid payment order", () => {
@@ -355,5 +364,67 @@ describe("encode wire format stability", () => {
 		const payloadLength = bytes[2] | (bytes[3] << 8);
 
 		expect(payloadLength).toBe(expected);
+	});
+});
+
+describe("encode enum key names", () => {
+	test("encodes standing order month and periodicity key names", () => {
+		const data = buildDataModel({
+			payments: [{
+				...buildPaymentOrder(),
+				type: PaymentOptions.StandingOrder,
+				day: 15,
+				month: "January",
+				periodicity: "Monthly",
+			}],
+		});
+
+		const decoded = decode(encode(data));
+		const payment = decoded.payments[0] as StandingOrder;
+
+		expect(payment.month).toBe(Month.January);
+		expect(payment.periodicity).toBe(Periodicity.Monthly);
+	});
+
+	test.each(
+		[
+			["Sepa", "Recurrent", DirectDebitScheme.Sepa, DirectDebitType.Recurrent],
+			["Other", "OneOff", DirectDebitScheme.Other, DirectDebitType.OneOff],
+		] as const,
+	)(
+		"encodes direct debit key names %s and %s",
+		(schemeKey, typeKey, expectedScheme, expectedType) => {
+			const data = buildDataModel({
+				payments: [{
+					...buildPaymentOrder(),
+					type: PaymentOptions.DirectDebit,
+					directDebitScheme: schemeKey,
+					directDebitType: typeKey,
+				}],
+			});
+
+			const decoded = decode(encode(data));
+			const payment = decoded.payments[0] as DirectDebit;
+
+			expect(payment.directDebitScheme).toBe(expectedScheme);
+			expect(payment.directDebitType).toBe(expectedType);
+		},
+	);
+
+	test("ignores prototype keys on enum lookups", () => {
+		const data = buildDataModel({
+			payments: [{
+				...buildPaymentOrder(),
+				type: PaymentOptions.DirectDebit,
+				directDebitScheme: "toString" as unknown as DirectDebit["directDebitScheme"],
+				directDebitType: "constructor" as unknown as DirectDebit["directDebitType"],
+			}],
+		});
+
+		const decoded = decode(encode(data));
+		const payment = decoded.payments[0] as DirectDebit;
+
+		expect(payment.directDebitScheme).toBeUndefined();
+		expect(payment.directDebitType).toBeUndefined();
 	});
 });

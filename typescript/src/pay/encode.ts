@@ -14,10 +14,34 @@ import * as lzma from "../lzma.js";
 import { Version } from "../types.js";
 import {
 	DataModel,
+	DirectDebitScheme,
+	DirectDebitType,
 	Month,
 	PaymentOptions,
+	Periodicity,
 } from "./types.js";
 import { validateDataModel } from "./validations.js";
+
+function resolveEnumNumber<T extends Record<string, number>>(
+	map: T,
+	value: keyof T | number | undefined,
+): string | undefined {
+	if (typeof value === "string") {
+		return Object.hasOwn(map, value)
+			? map[value as keyof T].toString()
+			: undefined;
+	}
+
+	return value?.toString();
+}
+
+function resolvePeriodicity(value: keyof typeof Periodicity | string): string | undefined {
+	const resolved = Object.hasOwn(Periodicity, value)
+		? Periodicity[value as keyof typeof Periodicity]
+		: value;
+
+	return sanitize(resolved);
+}
 
 /**
  * Transform DataModel to a tab-separated intermediate format.
@@ -101,15 +125,8 @@ export function serialize(data: DataModel): string {
 		if (p.type === PaymentOptions.StandingOrder) {
 			s.push("1");
 			s.push(p.day?.toString());
-
-			const monthValue = p.month;
-			if (typeof monthValue === "string") {
-				s.push(Month[monthValue as keyof typeof Month]?.toString());
-			} else {
-				s.push(monthValue?.toString());
-			}
-
-			s.push(sanitize(p.periodicity));
+			s.push(resolveEnumNumber(Month, p.month));
+			s.push(resolvePeriodicity(p.periodicity));
 			s.push(sanitize(p.lastDate));
 		} else {
 			s.push("0");
@@ -118,8 +135,8 @@ export function serialize(data: DataModel): string {
 		// Direct debit extension
 		if (p.type === PaymentOptions.DirectDebit) {
 			s.push("1");
-			s.push(p.directDebitScheme?.toString());
-			s.push(p.directDebitType?.toString());
+			s.push(resolveEnumNumber(DirectDebitScheme, p.directDebitScheme));
+			s.push(resolveEnumNumber(DirectDebitType, p.directDebitType));
 			s.push(sanitize(p.ddVariableSymbol?.toString()));
 			s.push(sanitize(p.ddSpecificSymbol?.toString()));
 			s.push(sanitize(p.ddOriginatorsReferenceInformation?.toString()));

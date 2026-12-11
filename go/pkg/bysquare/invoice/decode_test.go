@@ -221,3 +221,32 @@ func TestRoundTripWithSingleInvoiceLine(t *testing.T) {
 		t.Errorf("InvoicedQuantity: got %v, want 10", decoded.SingleInvoiceLine.InvoicedQuantity)
 	}
 }
+
+func TestDecodeForsysFixture(t *testing.T) {
+	const forsysQR = "200180806I611JMHJL33BT4VB565SUTB108DFEOVDB5GL3VU6C1ALGC208QS9BJA8GRIAOK44IH6JGNH40V0NDM7AGKEUO6BCLOTVQJ8NBGRFAGD1M7BH5LO6TORMBCP1EIE7LD22UAKUCM207GT21MG2V09JTGHOIGLN62OABJV5PI6B72V69ION5SCQ38BCFNEQFTDMSLHF62IPOE8LJB9SU4ITV2U07FKCDH30RDN18UPAS69SRU95OF4SC7E14NGEUD7KKUH15VM4P6E1GQH25I1GDSRF5C8DGHQIGB340N6SN2UJUJ7R2D9IJBI4V50IKPT"
+
+	decoded, err := Decode(forsysQR)
+	if err != nil {
+		t.Fatalf("Decode() error: %v", err)
+	}
+
+	if decoded.DocumentType != InvoiceDocumentTypeInvoice || decoded.InvoiceID != "201300001" {
+		t.Errorf("header/id: got type=%d id=%q", decoded.DocumentType, decoded.InvoiceID)
+	}
+
+	if decoded.SupplierParty.PartyName != "Forsys a. s." || decoded.CustomerParty.PartyName != "Slovenská banková asociácia" {
+		t.Errorf("parties: got supplier=%q customer=%q", decoded.SupplierParty.PartyName, decoded.CustomerParty.PartyName)
+	}
+
+	if decoded.SingleInvoiceLine == nil || decoded.SingleInvoiceLine.ItemName != "Vzorová faktúra pre štandard by square" {
+		t.Errorf("single line: got %+v", decoded.SingleInvoiceLine)
+	}
+
+	if len(decoded.TaxCategorySummaries) != 1 || decoded.TaxCategorySummaries[0].TaxAmount != 0.2 {
+		t.Errorf("tax summaries: got %+v", decoded.TaxCategorySummaries)
+	}
+
+	if decoded.PaymentMeans != PaymentMeanMoneyTransfer {
+		t.Errorf("PaymentMeans: got %d, want %d", decoded.PaymentMeans, PaymentMeanMoneyTransfer)
+	}
+}

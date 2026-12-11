@@ -252,6 +252,76 @@ func TestValidateDataModel(t *testing.T) {
 			}(),
 			wantErr: true,
 		},
+		{
+			name: "invalid issueDate calendar day",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.IssueDate = "20230229"
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "invalid taxPointDate",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.TaxPointDate = "20240431"
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "invalid supplier country code",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.SupplierParty.PostalAddress.Country = "sk"
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "non-positive numberOfInvoiceLines",
+			model: func() DataModel {
+				m := minimalInvoice()
+				zero := 0
+				m.NumberOfInvoiceLines = &zero
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "partial singleInvoiceLine period dates",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.NumberOfInvoiceLines = nil
+				m.SingleInvoiceLine = &SingleInvoiceLine{
+					ItemName:       "Service",
+					PeriodFromDate: "20240101",
+				}
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "singleInvoiceLine periodFromDate after periodToDate",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.NumberOfInvoiceLines = nil
+				m.SingleInvoiceLine = &SingleInvoiceLine{
+					ItemName:       "Service",
+					PeriodFromDate: "20240201",
+					PeriodToDate:   "20240101",
+				}
+
+				return m
+			}(),
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {

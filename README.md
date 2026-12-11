@@ -58,19 +58,18 @@ flowchart LR
 
     TS -->|import| JS["Browser, Node.js, Bun, Deno"]
     TS -->|npm install -g| TSCLI["bysquare CLI"]
-    TS -->|bundled| WEB["Payment links page"]
 
     GO -->|import| GOAPP["Go applications"]
     GO -->|release binary| GOCLI["bysquare CLI<br/>Linux, macOS, Windows"]
     GO -->|cgo| LIB["libbysquare<br/>.so, .dylib, .dll"]
     LIB -->|C FFI| FFI["Java, C#, PHP, Python, Swift, Dart"]
 
-    classDef ts fill:#ddf4ff,stroke:#0969da,color:#1f2328
-    classDef go fill:#dafbe1,stroke:#1a7f37,color:#1f2328
+    classDef ts fill:#A5D8FF,stroke:#1976D2,stroke-width:1.5px,color:#1f2328
+    classDef go fill:#A5EAFF,stroke:#00838F,stroke-width:1.5px,color:#1f2328
     classDef out fill:#ffffff,stroke:#d1d9e0,color:#1f2328
     class TS ts
     class GO,LIB go
-    class JS,TSCLI,WEB,GOAPP,GOCLI,FFI out
+    class JS,TSCLI,GOAPP,GOCLI,FFI out
 ```
 
 ## Using C FFI

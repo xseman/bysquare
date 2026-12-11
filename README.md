@@ -23,22 +23,24 @@ individuals and businesses to create QR codes for their invoices.
 
 ## Used by
 
-The library runs in production for public institutions, companies and
-independent projects, see [npm](https://www.npmjs.com/package/bysquare) for
-download counts. A selection of public usages:
+The library runs in production for public institutions and companies in
+Slovakia, see [npm](https://www.npmjs.com/package/bysquare) for download
+counts. A selection of public usages:
 
-| Project                                                        | Operator           | Usage                                  |
-| -------------------------------------------------------------- | ------------------ | -------------------------------------- |
-| [konto.bratislava.sk](https://konto.bratislava.sk)             | City of Bratislava | QR codes for local tax payments        |
-| [1FAKTURA](https://1faktura.sk)                                | PASIQA OÜ          | Invoicing app, PAY by square generator |
-| [TIPTECH](https://tiptech.sk/tools/qr-platba/)                 | TIPTECH s. r. o.   | QR payment generator                   |
-| [Payky](https://payky.me)                                      | finitoapp          | Payment terminal for CZ/SK bank QR     |
-| [Linky](https://linky.fit)                                     | Linky              | Payments PWA                           |
-| [Vystav faktúru](https://vystavfakturu.sk)                     | vystavfakturu.sk   | Invoice generator                      |
-| [QR Platby](https://qr-platby.com)                             | qr-platby.com      | QR payment generator                   |
-| [Dokladovka](https://dokladovka.site)                          | dokladovka.site    | Document processing with POHODA        |
-| [LeQR](https://platba.leqr.sk)                                 | LeQR.SK            | QR payment generator                   |
-| [No Strings Tools](https://nostrings.tools/invoice-generator/) | nostrings.tools    | In-browser invoice generator           |
+| Project                                                             | Operator                                  | Usage                                |
+| ------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------ |
+| [konto.bratislava.sk](https://konto.bratislava.sk)                  | City of Bratislava                        | QR codes for local tax payments      |
+| [Vystav faktúru](https://vystavfakturu.sk)                          | Lumiform Design s. r. o.                  | Invoice generator                    |
+| [eFaktúraPRO](https://efakturapro.sk/pay-by-square/)                | APP development s.r.o.                    | Accounting app, QR payment generator |
+| [eFaktúry.sk](https://efaktury.sk/nastroje/pay-by-square/)          | od A po Zet, s.r.o.                       | Invoice and QR payment generator     |
+| [Faktúra AI](https://fakturaai.sk/nastroje/pay-by-square-generator) | ContentHub s.r.o.                         | Invoicing app, QR payment generator  |
+| [Kalkulix](https://kalkulix.eu/sk/financie/qr-platba)               | BOS group s. r. o.                        | QR payment calculator                |
+| [TIPTECH](https://tiptech.sk/tools/qr-platba/)                      | TIPTECH s. r. o.                          | QR payment generator                 |
+| [Bombovo](https://bombovo.sk)                                       | BOMBOVO, cestovná kancelária, s.r.o.      | QR payments for merchandise orders   |
+| [KROK](https://mojkrok.sk)                                          | KROK – Pastoračný fond Žilinskej diecézy  | QR codes for donations               |
+| [Mamateyka](https://mamateyka.sk/podporte-nas/)                     | Saleziáni don Bosca – Slovenská provincia | QR codes for donations               |
+| [WE Invoice](https://jaffarsk24.github.io/WE-Invoice/)              | White Eagles & Co. s. r. o.               | Invoicing app, QR on invoices        |
+| [know3D](https://www.know3d.sk)                                     | know3D s. r. o.                           | QR payments for shop orders          |
 
 More open-source projects are listed in
 [GitHub dependents](https://github.com/xseman/bysquare/network/dependents).

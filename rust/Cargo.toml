@@ -1,0 +1,45 @@
+[package]
+name = "bysquare"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Slovak PAY by square and Invoice by square QR code encoder and decoder"
+repository = "https://github.com/xseman/bysquare"
+homepage = "https://github.com/xseman/bysquare"
+documentation = "https://docs.rs/bysquare"
+readme = "README.md"
+keywords = ["bysquare", "pay-by-square", "invoice-by-square", "qr", "slovakia"]
+categories = ["encoding", "finance", "command-line-utilities"]
+
+[lib]
+name = "bysquare"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bysquare"
+path = "src/bin/bysquare.rs"
+
+[dependencies]
+crc32fast = "1.5"
+data-encoding = "2.11"
+lzma-rust2 = { version = "0.26", default-features = false, features = ["std", "encoder"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+struct_excessive_bools = "allow"
+too_many_lines = "allow"

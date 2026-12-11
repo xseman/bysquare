@@ -29,7 +29,7 @@ ships with a matching C header (`libbysquare-<os>-<arch>.h`).
 <!-- x-release-please-start-version -->
 
 ```bash
-BASE=https://github.com/xseman/bysquare/releases/download/go/v0.7.0
+BASE=https://github.com/xseman/bysquare/releases/download/go/v0.7.1
 
 # Linux (AMD64)
 curl -LO ${BASE}/libbysquare-linux-amd64.so
@@ -47,7 +47,7 @@ curl -LO ${BASE}/libbysquare-darwin-amd64.h
 
 ```powershell
 # Windows (AMD64)
-$base = "https://github.com/xseman/bysquare/releases/download/go/v0.7.0"
+$base = "https://github.com/xseman/bysquare/releases/download/go/v0.7.1"
 Invoke-WebRequest -Uri "$base/libbysquare-windows-amd64.dll" -OutFile "libbysquare.dll"
 ```
 

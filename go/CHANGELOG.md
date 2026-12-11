@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/xseman/bysquare/compare/go/v0.7.0...go/v0.7.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **go:** harden libbysquare detect_type and expand FFI/invoice tests ([#173](https://github.com/xseman/bysquare/issues/173)) ([f9d4bae](https://github.com/xseman/bysquare/commit/f9d4baebbb50e52001819d6c5a11ef63ada8291e))
+
 ## [0.7.0](https://github.com/xseman/bysquare/compare/go/v0.6.2...go/v0.7.0) (2026-11-29)
 
 

@@ -12,7 +12,7 @@ Web-based examples using HTML and JavaScript:
 
 Command-line examples:
 
-- [CLI Examples](cli/) - Node.js and Go CLI usage examples
+- [CLI Examples](cli/) - Node.js, Go, and Rust CLI usage examples
 
 ## Node.js
 
@@ -61,3 +61,4 @@ Then run language-specific examples (see individual directories).
 
 - [TypeScript Library](../typescript/README.md)
 - [Go Library](../go/README.md)
+- [Rust Library](../rust/README.md)

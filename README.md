@@ -30,16 +30,16 @@ are published by the
 
 **Pay BySquare**
 
-| Specification                                                                                      | Valid since | TypeScript      | Go      |
-| -------------------------------------------------------------------------------------------------- | ----------- | --------------- | ------- |
-| [v1.1](https://www.sbaonline.sk/wp-content/uploads/2020/03/pay-by-square-specifications-1_1_0.pdf) | 2015-06-24  | v1.0.0 – v3.0.0 | v0.1.0  |
-| [v1.2](https://www.sbaonline.sk/wp-content/uploads/2020/03/bysquare-PAYspecifications-1.2.0.pdf)   | 2025-10-09  | v3.1.0+         | v0.2.0+ |
+| Specification                                                                                      | Valid since | TypeScript      | Go      | Rust    |
+| -------------------------------------------------------------------------------------------------- | ----------- | --------------- | ------- | ------- |
+| [v1.1](https://www.sbaonline.sk/wp-content/uploads/2020/03/pay-by-square-specifications-1_1_0.pdf) | 2015-06-24  | v1.0.0 – v3.0.0 | v0.1.0  | v0.1.0+ |
+| [v1.2](https://www.sbaonline.sk/wp-content/uploads/2020/03/bysquare-PAYspecifications-1.2.0.pdf)   | 2025-10-09  | v3.1.0+         | v0.2.0+ | v0.1.0+ |
 
 **Invoice BySquare**
 
-| Specification | TypeScript | Go      |
-| ------------- | ---------- | ------- |
-| none          | v4.0.0+    | v0.4.0+ |
+| Specification | TypeScript | Go      | Rust    |
+| ------------- | ---------- | ------- | ------- |
+| none          | v4.0.0+    | v0.4.0+ | v0.1.0+ |
 
 ## Implementations
 
@@ -48,8 +48,9 @@ standard:
 
 - **[TypeScript](typescript/)** - Supports Browsers and any runtime Node.js, Bun, Deno
 - **[Go](go/)** - Native Go implementation with CLI tool and C-compatible FFI
+- **[Rust](rust/)** - Pure-Rust implementation (`#![forbid(unsafe_code)]`) with library crate and CLI tool
 
-Both implementations are fully compatible with each other and follow the same specification.
+All implementations are fully compatible with each other and follow the same specification.
 
 ```mermaid
 ---
@@ -65,6 +66,7 @@ flowchart LR
     subgraph Core["Core Implementations"]
         TS[TypeScript]
         GO[Go]
+        RS[Rust]
     end
 
     subgraph Runtime["Runtime"]
@@ -72,11 +74,12 @@ flowchart LR
         TS --> Node/Bun/Deno
     end
 
-    TS & GO --> CLI[CLI encoder/decoder tools]
+    TS & GO & RS --> CLI[CLI encoder/decoder tools]
 
 
-    subgraph Native["Runtime"]
+    subgraph Native["Native"]
         GO --> GO_LIB[Go Applications]
+        RS --> RS_LIB[Rust Applications]
     end
 
     subgraph FFI["Universal via C FFI"]
@@ -84,7 +87,7 @@ flowchart LR
         CFFI --> ANY[Java, Python, PHP, C#, Swift, Dart]
     end
 
-    GO --> Artifacts[.rpm, .deb, CLI binaries]
+    GO & RS --> Artifacts[CLI binaries]
 
     style TS            fill:#A5D8FF, stroke:#1976D2, stroke-width:1.5px
     style Browser       fill:#A5D8FF, stroke:#1976D2, stroke-width:1.5px
@@ -93,6 +96,9 @@ flowchart LR
     style GO      fill:#A5EAFF, stroke:#00838F, stroke-width:1.5px
     style GO_LIB  fill:#A5EAFF, stroke:#00838F, stroke-width:1.5px
     style CFFI    fill:#A5EAFF, stroke:#00838F, stroke-width:1.5px
+
+    style RS      fill:#FFD8A8, stroke:#D9480F, stroke-width:1.5px
+    style RS_LIB  fill:#FFD8A8, stroke:#D9480F, stroke-width:1.5px
 ```
 
 ## Using C FFI

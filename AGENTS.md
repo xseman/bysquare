@@ -1,6 +1,6 @@
 # bysquare
 
-Monorepo for the Slovak PAY by square and Invoice by square QR payloads: two
+Monorepo for the Slovak PAY by square and Invoice by square QR payloads: three
 implementations of one specification, released independently.
 
 Read the `AGENTS.md` of the part you are working on before changing it:
@@ -9,6 +9,7 @@ Read the `AGENTS.md` of the part you are working on before changing it:
 | ------------- | ---------------------- | ------------------------------------------- |
 | `typescript/` | `typescript/AGENTS.md` | npm package and CLI, Bun tests              |
 | `go/`         | `go/AGENTS.md`         | Go library, CLI and C shared library        |
+| `rust/`       | `rust/AGENTS.md`       | Pure-Rust crate and CLI, Cargo tests        |
 | `examples/`   | `examples/README.md`   | usage samples per runtime                   |
 | `docs/`       | -                      | the specification (PDF and text), read-only |
 
@@ -48,4 +49,4 @@ download them from these links:
 - A logical change needs its tests added or adjusted, and every affected
   `README.md` brought up to date.
 - Do not edit `CHANGELOG.md`: release-please writes it from the commit types.
-  Tags are `typescript/vX.Y.Z` and `go/vX.Y.Z`.
+  Tags are `typescript/vX.Y.Z`, `go/vX.Y.Z`, and `rust/vX.Y.Z`.

@@ -12,14 +12,16 @@ Command-line usage examples for the bysquare library.
 
 - [nodejs.sh](nodejs.sh) - Encode and display QR using Node.js CLI
 - [go.sh](go.sh) - Encode and display QR using Go CLI
+- [rust.sh](rust.sh) - Encode and display QR using Rust CLI
 
 ## Usage
 
-The Node.js and Go CLIs expose the same commands and flags - only the
+The Node.js, Go, and Rust CLIs expose the same commands and flags; only the
 executable differs:
 
 - **Node.js:** `npx bysquare ...`
 - **Go:** `../../go/bin/bysquare ...` (build it first with `cd ../../go && make build`)
+- **Rust:** `../../rust/target/release/bysquare ...` (build it first with `cd ../../rust && make build`)
 
 The examples below use `bysquare` as a stand-in for either one.
 

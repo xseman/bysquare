@@ -5,7 +5,7 @@ This is the canonical reference for the C API.
 
 ## Requirements
 
-- Go 1.23+
+- Go 1.26+
 - GCC (for CGo)
 
 ## Usage Examples
@@ -27,7 +27,7 @@ ships with a matching C header (`libbysquare-<os>-<arch>.h`).
 > Use the tagged URL below and bump `BASE` to the Go release you want.
 
 ```bash
-BASE=https://github.com/xseman/bysquare/releases/download/go/v0.4.0
+BASE=https://github.com/xseman/bysquare/releases/download/go/v0.7.0
 
 # Linux (AMD64)
 curl -LO ${BASE}/libbysquare-linux-amd64.so
@@ -45,7 +45,7 @@ curl -LO ${BASE}/libbysquare-darwin-amd64.h
 
 ```powershell
 # Windows (AMD64)
-$base = "https://github.com/xseman/bysquare/releases/download/go/v0.4.0"
+$base = "https://github.com/xseman/bysquare/releases/download/go/v0.7.0"
 Invoke-WebRequest -Uri "$base/libbysquare-windows-amd64.dll" -OutFile "libbysquare.dll"
 ```
 
@@ -156,9 +156,9 @@ bysquare_free(result);
 
 **Example error messages:**
 
-- `ERROR:invalid IBAN (ISO 13616): SK123`
-- `ERROR:amount must be positive`
-- `ERROR:invalid JSON: unexpected end of input`
+- `ERROR:Invalid IBAN. Make sure ISO 13616 format is used. (path: payments[0].bankAccounts[0].iban)`
+- `ERROR:Invalid amount. Make sure it is not negative and has at most 15 characters. (path: payments[0].amount)`
+- `ERROR:JSON parse error: unexpected end of JSON input`
 - `ERROR:panic: runtime error: index out of range` (internal panic recovery)
 
 ## Memory Management

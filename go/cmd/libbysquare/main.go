@@ -54,21 +54,112 @@ import (
 // rather than reading the CLI's: nothing here should pull in an HTTP client.
 var version = "dev"
 
-// Bitflags and configuration constants
+// Bitflags and configuration constants.
 const (
 	FlagDeburr   = 0b00000000_00000000_00000000_00000001 // Bit 0: Enable diacritics removal
 	FlagValidate = 0b00000000_00000000_00000000_00000010 // Bit 1: Enable input validation
 	MaskVersion  = 0b11111111_00000000_00000000_00000000 // Bits 24-31: Version field (uint8, 0-255)
 
-	// VersionShift is the bit position where version starts (high byte)
+	// VersionShift is the bit position where version starts (high byte).
 	VersionShift = 24
 
-	// PayDefaults: version=2 (v1.2.0), deburr=true, validate=true
+	// PayDefaults: version=2 (v1.2.0), deburr=true, validate=true.
 	PayDefaults = (int(bysquare.Version120) << VersionShift) | FlagDeburr | FlagValidate
 
-	// InvoiceDefaults: version=0 (v1.0.0), validate=true (no deburr)
+	// InvoiceDefaults: version=0 (v1.0.0), validate=true (no deburr).
 	InvoiceDefaults = (int(bysquare.Version100) << VersionShift) | FlagValidate
 )
+
+func payEncode(inputBytes []byte, config int) string {
+	var model pay.DataModel
+	if err := json.Unmarshal(inputBytes, &model); err != nil {
+		return "ERROR:JSON parse error: " + err.Error()
+	}
+
+	if config == -1 {
+		config = PayDefaults
+	}
+
+	opts := pay.EncodeOptions{
+		Deburr:   (config & FlagDeburr) != 0,
+		Validate: (config & FlagValidate) != 0,
+		Version:  bysquare.Version((uint32(config) & MaskVersion) >> VersionShift),
+	}
+
+	result, err := pay.Encode(model, opts)
+	if err != nil {
+		return "ERROR:" + err.Error()
+	}
+
+	return result
+}
+
+func payDecode(input string) string {
+	model, err := pay.Decode(input)
+	if err != nil {
+		return "ERROR:" + err.Error()
+	}
+
+	output, err := json.Marshal(model)
+	if err != nil {
+		return "ERROR:JSON marshal error: " + err.Error()
+	}
+
+	return string(output)
+}
+
+func invoiceEncode(inputBytes []byte, config int) string {
+	var model invoice.DataModel
+	if err := json.Unmarshal(inputBytes, &model); err != nil {
+		return "ERROR:JSON parse error: " + err.Error()
+	}
+
+	if config == -1 {
+		config = InvoiceDefaults
+	}
+
+	opts := invoice.EncodeOptions{
+		Validate: (config & FlagValidate) != 0,
+		Version:  bysquare.Version((uint32(config) & MaskVersion) >> VersionShift),
+	}
+
+	result, err := invoice.Encode(model, opts)
+	if err != nil {
+		return "ERROR:" + err.Error()
+	}
+
+	return result
+}
+
+func invoiceDecode(input string) string {
+	model, err := invoice.Decode(input)
+	if err != nil {
+		return "ERROR:" + err.Error()
+	}
+
+	output, err := json.Marshal(model)
+	if err != nil {
+		return "ERROR:JSON marshal error: " + err.Error()
+	}
+
+	return string(output)
+}
+
+func detectType(input string) int {
+	rawBytes, err := bysquare.DecodeBase32Hex(input, true)
+	if err != nil || len(rawBytes) < 2 {
+		return -1
+	}
+
+	switch bysquare.DecodeHeader(rawBytes).BysquareType {
+	case 0x00:
+		return 0
+	case 0x01:
+		return 1
+	default:
+		return -1
+	}
+}
 
 //export bysquare_pay_encode
 func bysquare_pay_encode(input *C.char, config C.int) (ret *C.char) {
@@ -85,27 +176,7 @@ func bysquare_pay_encode(input *C.char, config C.int) (ret *C.char) {
 	length := C.strlen(input)
 	inputBytes := unsafe.Slice((*byte)(unsafe.Pointer(input)), length)
 
-	var model pay.DataModel
-	if err := json.Unmarshal(inputBytes, &model); err != nil {
-		return C.CString("ERROR:JSON parse error: " + err.Error())
-	}
-
-	if config == -1 {
-		config = C.int(PayDefaults)
-	}
-
-	opts := pay.EncodeOptions{
-		Deburr:   (config & FlagDeburr) != 0,
-		Validate: (config & FlagValidate) != 0,
-		Version:  bysquare.Version((uint32(config) & MaskVersion) >> VersionShift),
-	}
-
-	result, err := pay.Encode(model, opts)
-	if err != nil {
-		return C.CString("ERROR:" + err.Error())
-	}
-
-	return C.CString(result)
+	return C.CString(payEncode(inputBytes, int(config)))
 }
 
 //export bysquare_pay_decode
@@ -120,19 +191,7 @@ func bysquare_pay_decode(qrString *C.char) (ret *C.char) {
 		return C.CString("ERROR:null input")
 	}
 
-	input := C.GoString(qrString)
-
-	model, err := pay.Decode(input)
-	if err != nil {
-		return C.CString("ERROR:" + err.Error())
-	}
-
-	output, err := json.Marshal(model)
-	if err != nil {
-		return C.CString("ERROR:JSON marshal error: " + err.Error())
-	}
-
-	return C.CString(string(output))
+	return C.CString(payDecode(C.GoString(qrString)))
 }
 
 //export bysquare_invoice_encode
@@ -150,26 +209,7 @@ func bysquare_invoice_encode(input *C.char, config C.int) (ret *C.char) {
 	length := C.strlen(input)
 	inputBytes := unsafe.Slice((*byte)(unsafe.Pointer(input)), length)
 
-	var model invoice.DataModel
-	if err := json.Unmarshal(inputBytes, &model); err != nil {
-		return C.CString("ERROR:JSON parse error: " + err.Error())
-	}
-
-	if config == -1 {
-		config = C.int(InvoiceDefaults)
-	}
-
-	opts := invoice.EncodeOptions{
-		Validate: (config & FlagValidate) != 0,
-		Version:  bysquare.Version((uint32(config) & MaskVersion) >> VersionShift),
-	}
-
-	result, err := invoice.Encode(model, opts)
-	if err != nil {
-		return C.CString("ERROR:" + err.Error())
-	}
-
-	return C.CString(result)
+	return C.CString(invoiceEncode(inputBytes, int(config)))
 }
 
 //export bysquare_invoice_decode
@@ -184,35 +224,22 @@ func bysquare_invoice_decode(qrString *C.char) (ret *C.char) {
 		return C.CString("ERROR:null input")
 	}
 
-	input := C.GoString(qrString)
-
-	model, err := invoice.Decode(input)
-	if err != nil {
-		return C.CString("ERROR:" + err.Error())
-	}
-
-	output, err := json.Marshal(model)
-	if err != nil {
-		return C.CString("ERROR:JSON marshal error: " + err.Error())
-	}
-
-	return C.CString(string(output))
+	return C.CString(invoiceDecode(C.GoString(qrString)))
 }
 
 //export bysquare_detect_type
-func bysquare_detect_type(qrString *C.char) C.int {
+func bysquare_detect_type(qrString *C.char) (ret C.int) {
+	defer func() {
+		if recover() != nil {
+			ret = -1
+		}
+	}()
+
 	if qrString == nil {
 		return -1
 	}
 
-	input := C.GoString(qrString)
-
-	rawBytes, err := bysquare.DecodeBase32Hex(input, true)
-	if err != nil || len(rawBytes) < 2 {
-		return -1
-	}
-
-	return C.int(bysquare.DecodeHeader(rawBytes).BysquareType)
+	return C.int(detectType(C.GoString(qrString)))
 }
 
 //export bysquare_free

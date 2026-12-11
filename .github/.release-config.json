@@ -27,7 +27,7 @@
 			"pull-request-footer": "",
 			"changelog-path": "CHANGELOG.md",
 			"bump-minor-pre-major": true,
-			"extra-files": ["README.md"]
+			"extra-files": ["README.md", "cmd/libbysquare/README.md"]
 		}
 	},
 	"changelog-sections": [

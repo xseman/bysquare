@@ -26,6 +26,8 @@ ships with a matching C header (`libbysquare-<os>-<arch>.h`).
 > `releases/latest` may point at a TypeScript release with no Go assets.
 > Use the tagged URL below and bump `BASE` to the Go release you want.
 
+<!-- x-release-please-start-version -->
+
 ```bash
 BASE=https://github.com/xseman/bysquare/releases/download/go/v0.7.0
 
@@ -48,6 +50,8 @@ curl -LO ${BASE}/libbysquare-darwin-amd64.h
 $base = "https://github.com/xseman/bysquare/releases/download/go/v0.7.0"
 Invoke-WebRequest -Uri "$base/libbysquare-windows-amd64.dll" -OutFile "libbysquare.dll"
 ```
+
+<!-- x-release-please-end -->
 
 ### Build from Source
 

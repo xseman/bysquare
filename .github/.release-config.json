@@ -28,6 +28,21 @@
 			"changelog-path": "CHANGELOG.md",
 			"bump-minor-pre-major": true,
 			"extra-files": ["README.md"]
+		},
+		"rust": {
+			"release-type": "rust",
+			"draft": true,
+			"force-tag-creation": true,
+			"component": "rust",
+			"tag-separator": "/",
+			"include-v-in-tag": true,
+			"include-component-in-tag": true,
+			"pull-request-title-pattern": "rust/v${version}",
+			"pull-request-header": "🚢 Rust crate release",
+			"pull-request-footer": "",
+			"changelog-path": "CHANGELOG.md",
+			"bump-minor-pre-major": true,
+			"extra-files": ["README.md"]
 		}
 	},
 	"changelog-sections": [

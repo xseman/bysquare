@@ -1,0 +1,78 @@
+name: Rust quality checks
+
+on:
+    push:
+        branches: [master]
+        paths:
+            - "rust/**"
+            - ".github/workflows/rust-quality.yml"
+    pull_request:
+        branches: [master]
+        paths:
+            - "rust/**"
+            - ".github/workflows/rust-quality.yml"
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        name: Test
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: rust -> target
+
+            - name: Run tests
+              working-directory: ./rust
+              run: make test
+
+    lint:
+        name: Lint and format
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: rust -> target
+
+            - name: Check formatting
+              working-directory: ./rust
+              run: make fmt-check
+
+            - name: Run Clippy
+              working-directory: ./rust
+              run: make lint
+
+            - name: Check docs
+              working-directory: ./rust
+              run: make doc
+
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: rust -> target
+
+            - name: Build CLI binary
+              working-directory: ./rust
+              run: make build

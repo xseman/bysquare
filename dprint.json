@@ -33,7 +33,8 @@
 		"**/CHANGELOG.md",
 		"**/lib",
 		"**/coverage",
-		"go/bin"
+		"go/bin",
+		"rust/target"
 	],
 	"plugins": [
 		"https://plugins.dprint.dev/typescript-0.95.15.wasm",

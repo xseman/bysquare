@@ -7,6 +7,7 @@ on:
         paths:
             - "typescript/**"
             - "go/**"
+            - "rust/**"
             - ".github/.release-manifest.json"
             - ".github/.release-config.json"
     workflow_dispatch:
@@ -27,6 +28,14 @@ on:
                 description: "Go tag name (e.g., go/v0.1.0)"
                 type: string
                 required: false
+            rust_release:
+                description: "Build and upload Rust artifacts"
+                type: boolean
+                default: false
+            rust_tag:
+                description: "Rust tag name (e.g., rust/v0.1.0)"
+                type: string
+                required: false
 
 permissions:
     contents: write
@@ -41,6 +50,8 @@ jobs:
             typescript_tag_name: ${{ steps.release.outputs['typescript--tag_name'] }}
             go_release_created: ${{ steps.release.outputs['go--release_created'] }}
             go_tag_name: ${{ steps.release.outputs['go--tag_name'] }}
+            rust_release_created: ${{ steps.release.outputs['rust--release_created'] }}
+            rust_tag_name: ${{ steps.release.outputs['rust--tag_name'] }}
         steps:
             - uses: googleapis/release-please-action@v4
               id: release
@@ -197,3 +208,94 @@ jobs:
               run: |
                   gh release upload "$TAG" artifacts/* --clobber
                   gh release edit "$TAG" --draft=false
+
+    rust-build:
+        name: Build Rust Artifacts
+        needs: release-please
+        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.rust_release_created) || (github.event_name == 'workflow_dispatch' && inputs.rust_release == true) }}
+        runs-on: ${{ matrix.os }}
+        strategy:
+            matrix:
+                include:
+                    - os: ubuntu-latest
+                      target: x86_64-unknown-linux-gnu
+                      artifact: rust-bysquare-linux-amd64
+                    - os: macos-latest
+                      target: aarch64-apple-darwin
+                      artifact: rust-bysquare-darwin-arm64
+                    - os: macos-latest
+                      target: x86_64-apple-darwin
+                      artifact: rust-bysquare-darwin-amd64
+                    - os: windows-latest
+                      target: x86_64-pc-windows-msvc
+                      artifact: rust-bysquare-windows-amd64.exe
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: ${{ matrix.target }}
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: rust -> target
+
+            - name: Build CLI
+              shell: bash
+              working-directory: ./rust
+              run: |
+                  cargo build --release --target ${{ matrix.target }} --bin bysquare
+                  mkdir -p ../artifacts
+                  BIN_EXT=""
+                  if [ "${{ matrix.os }}" = "windows-latest" ]; then
+                      BIN_EXT=".exe"
+                  fi
+                  cp "target/${{ matrix.target }}/release/bysquare${BIN_EXT}" "../artifacts/${{ matrix.artifact }}"
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: ${{ matrix.artifact }}
+                  path: artifacts/*
+                  retention-days: 1
+
+    rust-upload:
+        name: Upload Rust Release Assets
+        needs: [release-please, rust-build]
+        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.rust_release_created) || (github.event_name == 'workflow_dispatch' && inputs.rust_release == true) }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/download-artifact@v8
+              with:
+                  pattern: rust-bysquare-*
+                  path: artifacts
+                  merge-multiple: true
+
+            - name: Generate checksums
+              working-directory: artifacts
+              run: |
+                  sha256sum * > CHECKSUMS.txt
+
+            - name: Upload and publish release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  TAG: ${{ github.event_name == 'push' && needs.release-please.outputs.rust_tag_name || inputs.rust_tag }}
+              run: |
+                  gh release upload "$TAG" artifacts/* --clobber
+                  gh release edit "$TAG" --draft=false
+
+    rust-publish:
+        name: Publish Rust Crate
+        needs: [release-please, rust-upload]
+        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.rust_release_created) || (github.event_name == 'workflow_dispatch' && inputs.rust_release == true) }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - name: Publish to crates.io
+              working-directory: ./rust
+              env:
+                  CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+              run: cargo publish

@@ -21,6 +21,29 @@ individuals and businesses to create QR codes for their invoices.
 - Isomorphic Browser & Runtime-independent (Browser, Node.js, Bun, Deno)
 - Compatible with any system language using C Foreign Function Interface (CFFI)
 
+## Used by
+
+The library runs in production for public institutions, companies and
+independent projects, see [npm](https://www.npmjs.com/package/bysquare) for
+download counts. A selection of public usages:
+
+| Project                                                        | Operator           | Usage                                  |
+| -------------------------------------------------------------- | ------------------ | -------------------------------------- |
+| [konto.bratislava.sk](https://konto.bratislava.sk)             | City of Bratislava | QR codes for local tax payments        |
+| [1FAKTURA](https://1faktura.sk)                                | PASIQA OÜ          | Invoicing app, PAY by square generator |
+| [TIPTECH](https://tiptech.sk/tools/qr-platba/)                 | TIPTECH s. r. o.   | QR payment generator                   |
+| [Payky](https://payky.me)                                      | finitoapp          | Payment terminal for CZ/SK bank QR     |
+| [Linky](https://linky.fit)                                     | Linky              | Payments PWA                           |
+| [Vystav faktúru](https://vystavfakturu.sk)                     | vystavfakturu.sk   | Invoice generator                      |
+| [QR Platby](https://qr-platby.com)                             | qr-platby.com      | QR payment generator                   |
+| [Dokladovka](https://dokladovka.site)                          | dokladovka.site    | Document processing with POHODA        |
+| [LeQR](https://platba.leqr.sk)                                 | LeQR.SK            | QR payment generator                   |
+| [No Strings Tools](https://nostrings.tools/invoice-generator/) | nostrings.tools    | In-browser invoice generator           |
+
+More open-source projects are listed in
+[GitHub dependents](https://github.com/xseman/bysquare/network/dependents).
+Using bysquare in production? Open a pull request to add your project.
+
 ## Specification Versions
 
 The specifications, XSD schemas and

@@ -52,47 +52,25 @@ standard:
 Both implementations are fully compatible with each other and follow the same specification.
 
 ```mermaid
----
-title: "Implementations Overview"
-config:
-  theme: neutral
-  themeVariables:
-    fontFamily: monospace
-    fontSize: "10px"
----
-
 flowchart LR
-    subgraph Core["Core Implementations"]
-        TS[TypeScript]
-        GO[Go]
-    end
+    TS["<b>TypeScript</b><br/>npm: bysquare"]
+    GO["<b>Go</b><br/>github.com/xseman/bysquare/go"]
 
-    subgraph Runtime["Runtime"]
-        TS --> Browser
-        TS --> Node/Bun/Deno
-    end
+    TS -->|import| JS["Browser, Node.js, Bun, Deno"]
+    TS -->|npm install -g| TSCLI["bysquare CLI"]
+    TS -->|bundled| WEB["Payment links page"]
 
-    TS & GO --> CLI[CLI encoder/decoder tools]
+    GO -->|import| GOAPP["Go applications"]
+    GO -->|release binary| GOCLI["bysquare CLI<br/>Linux, macOS, Windows"]
+    GO -->|cgo| LIB["libbysquare<br/>.so, .dylib, .dll"]
+    LIB -->|C FFI| FFI["Java, C#, PHP, Python, Swift, Dart"]
 
-
-    subgraph Native["Runtime"]
-        GO --> GO_LIB[Go Applications]
-    end
-
-    subgraph FFI["Universal via C FFI"]
-        GO --> CFFI[libbysquare.so/dll]
-        CFFI --> ANY[Java, Python, PHP, C#, Swift, Dart]
-    end
-
-    GO --> Artifacts[.rpm, .deb, CLI binaries]
-
-    style TS            fill:#A5D8FF, stroke:#1976D2, stroke-width:1.5px
-    style Browser       fill:#A5D8FF, stroke:#1976D2, stroke-width:1.5px
-    style Node/Bun/Deno fill:#A5D8FF, stroke:#1976D2, stroke-width:1.5px
-
-    style GO      fill:#A5EAFF, stroke:#00838F, stroke-width:1.5px
-    style GO_LIB  fill:#A5EAFF, stroke:#00838F, stroke-width:1.5px
-    style CFFI    fill:#A5EAFF, stroke:#00838F, stroke-width:1.5px
+    classDef ts fill:#ddf4ff,stroke:#0969da,color:#1f2328
+    classDef go fill:#dafbe1,stroke:#1a7f37,color:#1f2328
+    classDef out fill:#ffffff,stroke:#d1d9e0,color:#1f2328
+    class TS ts
+    class GO,LIB go
+    class JS,TSCLI,WEB,GOAPP,GOCLI,FFI out
 ```
 
 ## Using C FFI

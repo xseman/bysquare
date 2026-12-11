@@ -45,87 +45,74 @@ const sampleInvoiceJSON = `{
 	"monetarySummary": {}
 }`
 
-func TestPayEncodeDecode(t *testing.T) {
+func TestPayEncodeDecodeDefaults(t *testing.T) {
 	qr := payEncode([]byte(samplePayJSON), -1)
-
-	if strings.HasPrefix(qr, "ERROR:") {
-		t.Fatalf("payEncode() error: %s", qr)
-	}
 
 	decodedJSON := payDecode(qr)
 
-	if strings.HasPrefix(decodedJSON, "ERROR:") {
-		t.Fatalf("payDecode() error: %s", decodedJSON)
-	}
-
 	var decoded pay.DataModel
 	if err := json.Unmarshal([]byte(decodedJSON), &decoded); err != nil {
-		t.Fatalf("invalid decoded JSON: %v", err)
+		t.Fatalf("payDecode(payEncode()) = %q, want JSON: %v", decodedJSON, err)
 	}
 
-	if decoded.Payments[0].Beneficiary.Name != "Jan Novak" {
-		t.Errorf("deburr default: got %q, want %q", decoded.Payments[0].Beneficiary.Name, "Jan Novak")
+	if got := decoded.Payments[0].Beneficiary.Name; got != "Jan Novak" {
+		t.Errorf("Beneficiary.Name = %q, want %q", got, "Jan Novak")
 	}
+}
 
-	qrNoDeburr := payEncode([]byte(samplePayJSON), (int(bysquare.Version110)<<VersionShift)|FlagValidate)
+func TestPayEncodeCustomConfig(t *testing.T) {
+	config := (int(bysquare.Version110) << VersionShift) | FlagValidate
 
-	if strings.HasPrefix(qrNoDeburr, "ERROR:") {
-		t.Fatalf("payEncode(custom) error: %s", qrNoDeburr)
-	}
+	qr := payEncode([]byte(samplePayJSON), config)
 
-	raw, err := bysquare.DecodeBase32Hex(qrNoDeburr, true)
+	raw, err := bysquare.DecodeBase32Hex(qr, true)
 	if err != nil {
-		t.Fatalf("DecodeBase32Hex() error: %v", err)
+		t.Fatalf("payEncode() = %q, want a QR string: %v", qr, err)
 	}
 
 	if got := bysquare.DecodeHeader(raw).Version; got != uint8(bysquare.Version110) {
-		t.Errorf("header version: got %d, want %d", got, bysquare.Version110)
+		t.Errorf("header version = %d, want %d", got, bysquare.Version110)
 	}
 }
 
-func TestPayEncodeDecodeErrors(t *testing.T) {
-	if got := payEncode([]byte("{invalid"), -1); !strings.HasPrefix(got, "ERROR:JSON parse error:") {
-		t.Errorf("invalid JSON: got %q", got)
-	}
-
-	badIBAN := strings.ReplaceAll(samplePayJSON, "SK9611000000002918599669", "INVALID")
-	if got := payEncode([]byte(badIBAN), -1); !strings.HasPrefix(got, "ERROR:Invalid IBAN.") {
-		t.Errorf("invalid IBAN: got %q", got)
-	}
-
-	if got := payDecode("!!!INVALID!!!"); !strings.HasPrefix(got, "ERROR:") {
-		t.Errorf("invalid QR: got %q", got)
-	}
-}
-
-func TestInvoiceEncodeDecode(t *testing.T) {
+func TestInvoiceEncodeDecodeDefaults(t *testing.T) {
 	qr := invoiceEncode([]byte(sampleInvoiceJSON), -1)
-
-	if strings.HasPrefix(qr, "ERROR:") {
-		t.Fatalf("invoiceEncode() error: %s", qr)
-	}
 
 	decodedJSON := invoiceDecode(qr)
 
-	if strings.HasPrefix(decodedJSON, "ERROR:") {
-		t.Fatalf("invoiceDecode() error: %s", decodedJSON)
-	}
-
 	var decoded invoice.DataModel
 	if err := json.Unmarshal([]byte(decodedJSON), &decoded); err != nil {
-		t.Fatalf("invalid decoded JSON: %v", err)
+		t.Fatalf("invoiceDecode(invoiceEncode()) = %q, want JSON: %v", decodedJSON, err)
 	}
 
 	if decoded.InvoiceID != "FV2024001" {
-		t.Errorf("InvoiceID: got %q, want %q", decoded.InvoiceID, "FV2024001")
+		t.Errorf("InvoiceID = %q, want %q", decoded.InvoiceID, "FV2024001")
+	}
+}
+
+func TestErrorPrefix(t *testing.T) {
+	invalidIBAN := strings.ReplaceAll(samplePayJSON, "SK9611000000002918599669", "INVALID")
+
+	tests := []struct {
+		name   string
+		call   func() string
+		prefix string
+	}{
+		{"pay invalid JSON", func() string { return payEncode([]byte("{invalid"), -1) }, "ERROR:JSON parse error:"},
+		{"pay invalid IBAN", func() string { return payEncode([]byte(invalidIBAN), -1) }, "ERROR:Invalid IBAN."},
+		{"pay invalid QR", func() string { return payDecode("!!!INVALID!!!") }, "ERROR:"},
+		{"invoice invalid JSON", func() string { return invoiceEncode([]byte("{invalid"), -1) }, "ERROR:JSON parse error:"},
+		{"invoice invalid QR", func() string { return invoiceDecode("!!!INVALID!!!") }, "ERROR:"},
 	}
 
-	if got := invoiceEncode([]byte("{invalid"), -1); !strings.HasPrefix(got, "ERROR:JSON parse error:") {
-		t.Errorf("invalid JSON: got %q", got)
-	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := tt.call()
 
-	if got := invoiceDecode("!!!INVALID!!!"); !strings.HasPrefix(got, "ERROR:") {
-		t.Errorf("invalid QR: got %q", got)
+			if !strings.HasPrefix(got, tt.prefix) {
+				t.Errorf("got %q, want prefix %q", got, tt.prefix)
+			}
+		})
 	}
 }
 
@@ -149,7 +136,9 @@ func TestDetectType(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := detectType(tt.input); got != tt.want {
+			got := detectType(tt.input)
+
+			if got != tt.want {
 				t.Errorf("detectType(%q) = %d, want %d", tt.input, got, tt.want)
 			}
 		})

@@ -95,7 +95,7 @@ func serialize(data DataModel) string {
 		push(field.Sanitize(line.ItemEanCode))
 		push(field.Sanitize(line.PeriodFromDate))
 		push(field.Sanitize(line.PeriodToDate))
-		pushFloat(line.InvoicedQuantity)
+		push(field.FormatFloatRequired(line.InvoicedQuantity))
 	} else {
 		for range 7 {
 			push("")
@@ -106,19 +106,19 @@ func serialize(data DataModel) string {
 	push(strconv.Itoa(len(data.TaxCategorySummaries)))
 
 	for _, tcs := range data.TaxCategorySummaries {
-		// classifiedTaxCategory, taxExclusiveAmount, taxAmount are required
-		// fields where 0 is a valid value, so always serialize them (not
-		// FormatFloat which returns "" for zero).
+		// The amounts are always written as a number, 0 when unset, as the
+		// official by square library reads an empty amount as 0 and writes it
+		// back as "0".
 		push(field.FormatFloatRequired(tcs.ClassifiedTaxCategory))
 		push(field.FormatFloatRequired(tcs.TaxExclusiveAmount))
 		push(field.FormatFloatRequired(tcs.TaxAmount))
-		pushFloat(tcs.AlreadyClaimedTaxExclusiveAmount)
-		pushFloat(tcs.AlreadyClaimedTaxAmount)
+		push(field.FormatFloatRequired(tcs.AlreadyClaimedTaxExclusiveAmount))
+		push(field.FormatFloatRequired(tcs.AlreadyClaimedTaxAmount))
 	}
 
-	// Monetary summary (2 fields)
-	pushFloat(data.MonetarySummary.PayableRoundingAmount)
-	pushFloat(data.MonetarySummary.PaidDepositsAmount)
+	// Monetary summary (2 fields), written as a number like the amounts above
+	push(field.FormatFloatRequired(data.MonetarySummary.PayableRoundingAmount))
+	push(field.FormatFloatRequired(data.MonetarySummary.PaidDepositsAmount))
 
 	// Payment means bitmask
 	if data.PaymentMeans != 0 {

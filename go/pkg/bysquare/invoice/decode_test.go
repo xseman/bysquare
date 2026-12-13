@@ -250,3 +250,15 @@ func TestDecodeForsysFixture(t *testing.T) {
 		t.Errorf("PaymentMeans: got %d, want %d", decoded.PaymentMeans, PaymentMeanMoneyTransfer)
 	}
 }
+
+func TestDeserializeZeroInvoiceLines(t *testing.T) {
+	model := minimalInvoice()
+	zero := 0
+	model.NumberOfInvoiceLines = &zero
+
+	decoded := deserialize(serialize(model), model.DocumentType)
+
+	if decoded.NumberOfInvoiceLines == nil || *decoded.NumberOfInvoiceLines != 0 {
+		t.Errorf("NumberOfInvoiceLines = %v, want 0", decoded.NumberOfInvoiceLines)
+	}
+}

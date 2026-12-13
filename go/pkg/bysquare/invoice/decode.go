@@ -84,10 +84,10 @@ func deserialize(tabString string, documentType InvoiceDocumentType) DataModel {
 	model.CustomerParty.PartyIdentification = next()
 
 	// Invoice detail
-	numLines := nextInt()
-
-	if numLines > 0 {
-		model.NumberOfInvoiceLines = &numLines
+	// Zero lines is a line count, so only an empty field leaves it unset.
+	if numLines := next(); numLines != "" {
+		count := field.ParseNumber(numLines)
+		model.NumberOfInvoiceLines = &count
 	}
 
 	model.InvoiceDescription = next()

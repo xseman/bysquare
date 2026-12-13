@@ -434,12 +434,13 @@ console.log(invoice.supplierParty.partyName);
 - `paymentMeans` must be a non-negative integer
 - `localCurrencyCode` must be a 3-letter uppercase code (ISO 4217)
 - Foreign currency fields (`foreignCurrencyCode`, `currRate`, `referenceCurrRate`)
-  must all be present or all absent
+  must all be present or all absent, and a zero rate counts as absent
 - Supplier party requires `partyName` and postal address with `streetName`,
   `cityName`, `postalZone`, and `country`
 - Customer party requires `partyName`
-- Exactly one of `numberOfInvoiceLines` or `singleInvoiceLine` must be set,
-  and a single line has exactly one non-empty `itemName` or `itemEanCode`
+- Exactly one of `numberOfInvoiceLines` (a whole number, 0 or more) or
+  `singleInvoiceLine` must be set, and a single line has exactly one non-empty
+  `itemName` or `itemEanCode`
 - At least one tax category summary is required with `classifiedTaxCategory`
   in range [0, 1]
 

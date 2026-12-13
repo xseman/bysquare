@@ -10,6 +10,7 @@ import {
 	decodeCount,
 	formatAccountCode,
 	formatDecimal,
+	formatDecimalRequired,
 	isValidAmount,
 	isValidBic,
 	isValidCurrencyCode,
@@ -25,8 +26,13 @@ type ValidationCase = {
 
 const SHARED_VALIDATIONS_PATH = join(import.meta.dir, "../../go/pkg/bysquare/internal/field/testdata/validations.json");
 
-test("formatDecimal prints zero", () => {
-	expect(formatDecimal(0)).toBe("0");
+test("formatDecimal writes nothing for zero", () => {
+	expect(formatDecimal(0)).toBeUndefined();
+	expect(formatDecimal(-0)).toBeUndefined();
+});
+
+test("formatDecimalRequired prints zero", () => {
+	expect(formatDecimalRequired(0)).toBe("0");
 });
 
 test("formatDecimal prints a whole number", () => {

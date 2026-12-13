@@ -235,6 +235,8 @@ export type SimplePayment = {
 	/**
 	 * Payment amount. Only positive values are allowed. The decimal part is
 	 * separated by a dot. Can be left empty, e.g., for voluntary donations.
+	 * Zero is written as an empty field too, as the Go implementation writes
+	 * it, and decodes as undefined.
 	 *
 	 * @see Table 15 field #4
 	 * @see Table 8

@@ -1,6 +1,7 @@
 package invoice
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -54,6 +55,27 @@ func TestSerialize(t *testing.T) {
 	fields := strings.Split(result, "\t")
 	if len(fields) < 40 {
 		t.Errorf("expected at least 40 fields, got %d", len(fields))
+	}
+}
+
+func TestSerializeWritesAmountsAsNumbers(t *testing.T) {
+	model := minimalInvoice()
+	model.NumberOfInvoiceLines = nil
+	model.SingleInvoiceLine = &SingleInvoiceLine{ItemName: "Item"}
+	model.TaxCategorySummaries = []TaxCategorySummary{{ClassifiedTaxCategory: 0.2}}
+
+	fields := strings.Split(serialize(model), "\t")
+
+	if got := fields[7:9]; !slices.Equal(got, []string{"", ""}) {
+		t.Errorf("rates = %q, want them empty", got)
+	}
+
+	if got := fields[35]; got != "0" {
+		t.Errorf("invoicedQuantity = %q, want 0", got)
+	}
+
+	if got := fields[37:44]; !slices.Equal(got, []string{"0.2", "0", "0", "0", "0", "0", "0"}) {
+		t.Errorf("amounts = %q, want 0 for each unset amount, as the official library writes it", got)
 	}
 }
 

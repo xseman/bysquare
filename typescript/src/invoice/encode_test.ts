@@ -58,6 +58,50 @@ describe("serialize", () => {
 		expect(fields[8]).toBe("");
 	});
 
+	test("writes amounts as numbers, 0 when unset, and a zero rate as empty, like the official library", () => {
+		const zero = buildInvoiceDataModel({
+			currRate: 0,
+			referenceCurrRate: 0,
+			numberOfInvoiceLines: undefined,
+			singleInvoiceLine: {
+				itemName: "Test",
+				invoicedQuantity: 0,
+			},
+			taxCategorySummaries: [{
+				classifiedTaxCategory: 0,
+				taxExclusiveAmount: 0,
+				taxAmount: 0,
+				alreadyClaimedTaxExclusiveAmount: 0,
+				alreadyClaimedTaxAmount: 0,
+			}],
+			monetarySummary: {
+				payableRoundingAmount: 0,
+				paidDepositsAmount: 0,
+			},
+		});
+		const unset = buildInvoiceDataModel({
+			numberOfInvoiceLines: undefined,
+			singleInvoiceLine: {
+				itemName: "Test",
+			},
+			taxCategorySummaries: [{
+				classifiedTaxCategory: 0,
+				taxExclusiveAmount: undefined as unknown as number,
+				taxAmount: undefined as unknown as number,
+			}],
+			monetarySummary: {},
+		});
+
+		const zeroFields = serialize(zero).split("\t");
+		const unsetFields = serialize(unset).split("\t");
+
+		expect(zeroFields.slice(7, 9)).toEqual(["", ""]);
+		expect(zeroFields[35]).toBe("0");
+		expect(zeroFields.slice(37, 44)).toEqual(["0", "0", "0", "0", "0", "0", "0"]);
+		expect(unsetFields[35]).toBe("0");
+		expect(unsetFields.slice(37, 44)).toEqual(["0", "0", "0", "0", "0", "0", "0"]);
+	});
+
 	test("paymentMeans serializes as empty when zero", () => {
 		const model = buildInvoiceDataModel({
 			paymentMeans: 0,

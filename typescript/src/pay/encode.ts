@@ -124,8 +124,8 @@ export function serialize(data: DataModel): string {
 		// Standing order extension
 		if (p.type === PaymentOptions.StandingOrder) {
 			s.push("1");
-			s.push(p.day?.toString());
-			s.push(resolveEnumNumber(Month, p.month));
+			s.push(p.day ? p.day.toString() : undefined);
+			s.push(p.month ? resolveEnumNumber(Month, p.month) : undefined);
 			s.push(resolvePeriodicity(p.periodicity));
 			s.push(sanitize(p.lastDate));
 		} else {
@@ -135,8 +135,15 @@ export function serialize(data: DataModel): string {
 		// Direct debit extension
 		if (p.type === PaymentOptions.DirectDebit) {
 			s.push("1");
-			s.push(resolveEnumNumber(DirectDebitScheme, p.directDebitScheme));
-			s.push(resolveEnumNumber(DirectDebitType, p.directDebitType));
+
+			// The scheme and the type are required in a direct debit, and Go
+			// cannot leave them out, so a missing one is written as 0, Other
+			// and OneOff.
+			const scheme = p.directDebitScheme ?? DirectDebitScheme.Other;
+			const type = p.directDebitType ?? DirectDebitType.OneOff;
+			s.push(resolveEnumNumber(DirectDebitScheme, scheme));
+			s.push(resolveEnumNumber(DirectDebitType, type));
+
 			s.push(sanitize(p.ddVariableSymbol?.toString()));
 			s.push(sanitize(p.ddSpecificSymbol?.toString()));
 			s.push(sanitize(p.ddOriginatorsReferenceInformation?.toString()));

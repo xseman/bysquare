@@ -286,7 +286,18 @@ func TestValidateDataModel(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name: "non-positive numberOfInvoiceLines",
+			name: "negative numberOfInvoiceLines",
+			model: func() DataModel {
+				m := minimalInvoice()
+				negative := -1
+				m.NumberOfInvoiceLines = &negative
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "zero numberOfInvoiceLines, as the official library allows",
 			model: func() DataModel {
 				m := minimalInvoice()
 				zero := 0
@@ -294,7 +305,7 @@ func TestValidateDataModel(t *testing.T) {
 
 				return m
 			}(),
-			wantErr: true,
+			wantErr: false,
 		},
 		{
 			name: "partial singleInvoiceLine period dates",

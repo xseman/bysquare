@@ -10,33 +10,33 @@ import (
 )
 
 var errorMessages = struct {
-	Required                     string
-	DocumentType                 string
-	CurrencyCode                 string
-	CountryCode                  string
-	ForeignCurrencyGroup         string
-	InvoiceLineChoice            string
-	ItemChoice                   string
-	TaxCategorySummariesEmpty    string
-	ClassifiedTaxCategory        string
-	FiniteNumber                 string
-	Date                         string
-	PeriodDateConsistency        string
-	NumberOfInvoiceLinesPositive string
+	Required                  string
+	DocumentType              string
+	CurrencyCode              string
+	CountryCode               string
+	ForeignCurrencyGroup      string
+	InvoiceLineChoice         string
+	ItemChoice                string
+	TaxCategorySummariesEmpty string
+	ClassifiedTaxCategory     string
+	FiniteNumber              string
+	Date                      string
+	PeriodDateConsistency     string
+	NumberOfInvoiceLines      string
 }{
-	Required:                     "Field is required.",
-	DocumentType:                 "Invalid documentType. Must be an integer in range [0, 4].",
-	CurrencyCode:                 "Invalid currency code. Must be 3 uppercase letters (ISO 4217).",
-	CountryCode:                  "Invalid country code. Must be 3 uppercase letters.",
-	ForeignCurrencyGroup:         "When any of foreignCurrencyCode, currRate, or referenceCurrRate is set, all three are required.",
-	InvoiceLineChoice:            "Exactly one of numberOfInvoiceLines or singleInvoiceLine must be set.",
-	ItemChoice:                   "Exactly one of itemName or itemEanCode must be set.",
-	TaxCategorySummariesEmpty:    "At least one tax category summary is required.",
-	ClassifiedTaxCategory:        "classifiedTaxCategory must be a number in range [0, 1].",
-	FiniteNumber:                 "Field must be a finite number.",
-	Date:                         "Invalid date. Make sure YYYYMMDD format is used.",
-	PeriodDateConsistency:        "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
-	NumberOfInvoiceLinesPositive: "numberOfInvoiceLines must be a positive integer.",
+	Required:                  "Field is required.",
+	DocumentType:              "Invalid documentType. Must be an integer in range [0, 4].",
+	CurrencyCode:              "Invalid currency code. Must be 3 uppercase letters (ISO 4217).",
+	CountryCode:               "Invalid country code. Must be 3 uppercase letters.",
+	ForeignCurrencyGroup:      "When any of foreignCurrencyCode, currRate, or referenceCurrRate is set, all three are required.",
+	InvoiceLineChoice:         "Exactly one of numberOfInvoiceLines or singleInvoiceLine must be set.",
+	ItemChoice:                "Exactly one of itemName or itemEanCode must be set.",
+	TaxCategorySummariesEmpty: "At least one tax category summary is required.",
+	ClassifiedTaxCategory:     "classifiedTaxCategory must be a number in range [0, 1].",
+	FiniteNumber:              "Field must be a finite number.",
+	Date:                      "Invalid date. Make sure YYYYMMDD format is used.",
+	PeriodDateConsistency:     "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
+	NumberOfInvoiceLines:      "numberOfInvoiceLines must be a whole number, not negative.",
 }
 
 var currencyCodeRegex = regexp.MustCompile(`^[A-Z]{3}$`)
@@ -182,9 +182,9 @@ func ValidateDataModel(model DataModel) error {
 		}
 	}
 
-	if hasLineCount && *model.NumberOfInvoiceLines <= 0 {
+	if hasLineCount && *model.NumberOfInvoiceLines < 0 {
 		return &bysquare.ValidationError{
-			Message: errorMessages.NumberOfInvoiceLinesPositive,
+			Message: errorMessages.NumberOfInvoiceLines,
 			Path:    "numberOfInvoiceLines",
 		}
 	}

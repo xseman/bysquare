@@ -138,8 +138,8 @@ type DataModel struct {
 	SupplierParty SupplierParty `json:"supplierParty"`
 	CustomerParty CustomerParty `json:"customerParty"`
 
-	// NumberOfInvoiceLines is the number of lines the invoice has, above
-	// zero. Exactly one of NumberOfInvoiceLines and SingleInvoiceLine is set.
+	// NumberOfInvoiceLines is the number of lines the invoice has, zero or
+	// more. Exactly one of NumberOfInvoiceLines and SingleInvoiceLine is set.
 	NumberOfInvoiceLines *int   `json:"numberOfInvoiceLines,omitempty"`
 	InvoiceDescription   string `json:"invoiceDescription,omitempty"`
 

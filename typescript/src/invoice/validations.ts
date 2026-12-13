@@ -19,7 +19,7 @@ const ErrorMessages = {
 	PaymentMeans: "paymentMeans must be a non-negative integer.",
 	Date: "Invalid date. Make sure YYYYMMDD format is used.",
 	PeriodDateConsistency: "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
-	NumberOfInvoiceLinesPositive: "numberOfInvoiceLines must be a positive integer.",
+	NumberOfInvoiceLines: "numberOfInvoiceLines must be a whole number, not negative.",
 } as const;
 
 const CURRENCY_CODE_REGEX = /^[A-Z]{3}$/;
@@ -38,12 +38,6 @@ function validateDate(value: string | undefined, path: string): void {
 
 function validateFinite(value: number | undefined, path: string): void {
 	if (value !== undefined && !Number.isFinite(value)) {
-		throw new ValidationError(ErrorMessages.FiniteNumber, path);
-	}
-}
-
-function validateRequiredFinite(value: number, path: string): void {
-	if (!Number.isFinite(value)) {
 		throw new ValidationError(ErrorMessages.FiniteNumber, path);
 	}
 }
@@ -71,8 +65,8 @@ export function validateDataModel(model: DataModel): void {
 	validateFinite(model.referenceCurrRate, "referenceCurrRate");
 
 	const hasForeign = Boolean(model.foreignCurrencyCode);
-	const hasCurrRate = model.currRate !== undefined;
-	const hasRefRate = model.referenceCurrRate !== undefined;
+	const hasCurrRate = Boolean(model.currRate);
+	const hasRefRate = Boolean(model.referenceCurrRate);
 
 	if (hasForeign !== hasCurrRate || hasForeign !== hasRefRate) {
 		throw new ValidationError(ErrorMessages.ForeignCurrencyGroup, "foreignCurrencyCode");
@@ -127,10 +121,10 @@ export function validateDataModel(model: DataModel): void {
 
 	if (
 		hasLineCount
-		&& (!Number.isSafeInteger(model.numberOfInvoiceLines) || model.numberOfInvoiceLines! <= 0)
+		&& (!Number.isSafeInteger(model.numberOfInvoiceLines) || model.numberOfInvoiceLines! < 0)
 	) {
 		throw new ValidationError(
-			ErrorMessages.NumberOfInvoiceLinesPositive,
+			ErrorMessages.NumberOfInvoiceLines,
 			"numberOfInvoiceLines",
 		);
 	}
@@ -184,8 +178,8 @@ export function validateDataModel(model: DataModel): void {
 			);
 		}
 
-		validateRequiredFinite(summary.taxExclusiveAmount, `${path}.taxExclusiveAmount`);
-		validateRequiredFinite(summary.taxAmount, `${path}.taxAmount`);
+		validateFinite(summary.taxExclusiveAmount, `${path}.taxExclusiveAmount`);
+		validateFinite(summary.taxAmount, `${path}.taxAmount`);
 		validateFinite(
 			summary.alreadyClaimedTaxExclusiveAmount,
 			`${path}.alreadyClaimedTaxExclusiveAmount`,

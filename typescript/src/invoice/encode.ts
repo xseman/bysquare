@@ -125,7 +125,7 @@ export function serialize(data: DataModel): string {
 	s.push(formatDecimal(data.monetarySummary.paidDepositsAmount));
 
 	// Payment means bitmask
-	s.push(data.paymentMeans?.toString());
+	s.push(data.paymentMeans ? data.paymentMeans.toString() : undefined);
 
 	return s.join("\t");
 }

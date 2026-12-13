@@ -348,6 +348,22 @@ describe("validateDataModel", () => {
 				issueDate: "20240229",
 				taxPointDate: "20240229",
 			});
+
+			expect(() => validateDataModel(model)).not.toThrow();
+		});
+
+		test("treats empty optional date and foreign currency strings as unset", () => {
+			const model = buildInvoiceDataModel({
+				taxPointDate: "",
+				foreignCurrencyCode: "",
+				numberOfInvoiceLines: undefined,
+				singleInvoiceLine: {
+					itemName: "Test",
+					periodFromDate: "",
+					periodToDate: "",
+				},
+			});
+
 			expect(() => validateDataModel(model)).not.toThrow();
 		});
 	});
@@ -380,6 +396,16 @@ describe("validateDataModel", () => {
 			});
 
 			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+
+		test("reports currRate path when currRate is NaN without foreignCurrencyCode", () => {
+			const model = buildInvoiceDataModel({
+				currRate: NaN,
+			});
+
+			expect(() => validateDataModel(model)).toThrow(
+				expect.objectContaining({ path: "currRate" }),
+			);
 		});
 
 		test.each([NaN, Infinity, -Infinity])("rejects non-finite referenceCurrRate %p", (value) => {
@@ -428,6 +454,30 @@ describe("validateDataModel", () => {
 			expect(() => validateDataModel(tax)).toThrow(ValidationError);
 			expect(() => validateDataModel(claimedExclusive)).toThrow(ValidationError);
 			expect(() => validateDataModel(claimedTax)).toThrow(ValidationError);
+		});
+
+		test("rejects missing required tax amounts", () => {
+			const missingExclusive = buildInvoiceDataModel({
+				taxCategorySummaries: [{
+					classifiedTaxCategory: 0.2,
+					taxExclusiveAmount: undefined as unknown as number,
+					taxAmount: 20,
+				}],
+			});
+			const missingTax = buildInvoiceDataModel({
+				taxCategorySummaries: [{
+					classifiedTaxCategory: 0.2,
+					taxExclusiveAmount: 100,
+					taxAmount: undefined as unknown as number,
+				}],
+			});
+
+			expect(() => validateDataModel(missingExclusive)).toThrow(
+				expect.objectContaining({ path: "taxCategorySummaries[0].taxExclusiveAmount" }),
+			);
+			expect(() => validateDataModel(missingTax)).toThrow(
+				expect.objectContaining({ path: "taxCategorySummaries[0].taxAmount" }),
+			);
 		});
 
 		test.each([NaN, Infinity, -Infinity])("rejects non-finite monetarySummary amounts %p", (value) => {

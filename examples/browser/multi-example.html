@@ -182,6 +182,7 @@
 		} catch (error) {
 			console.error("Error generating QR code:", error);
 			encodedTextElement.textContent = error.message;
+			canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
 		}
 	}
 

@@ -66,7 +66,7 @@
 						<input
 							style="width: 100%; margin-top: 0.5rem;"
 							type="number"
-							.value=${this.amount ?? ""}
+							.value=${this.amount}
 							@input=${this._handleAmountChange}
 						/>
 					</label>
@@ -133,10 +133,11 @@
 		}
 
 		updated(changedProperties) {
-			if (changedProperties.has("encodedText") && this.encodedText) {
+			if (changedProperties.has("encodedText")) {
 				const container = this.shadowRoot.getElementById("qr-container");
 				if (container) {
 					container.innerHTML = "";
+					if (!this.encodedText) return;
 					try {
 						container.appendChild(QRCode.generateSVG(this.encodedText));
 					} catch (error) {
@@ -189,6 +190,7 @@
 				text.encodedText = encodedText;
 			} catch (error) {
 				console.error("Encoding error:", error);
+				qr.encodedText = "";
 				text.encodedText = error.message;
 			}
 		}

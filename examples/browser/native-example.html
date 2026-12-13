@@ -131,6 +131,7 @@
 			} catch (error) {
 				console.error("Encoding error:", error);
 				this.encodedTextDiv.innerText = error.message;
+				this.qrContainer.innerHTML = "";
 			}
 		};
 	}

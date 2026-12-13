@@ -150,18 +150,21 @@
 
 	function generateBysquare() {
 		const paymentCards = inputsContainer.querySelectorAll("div[id^='payment-']");
-		const payments = Array.from(paymentCards).map((card) => ({
-			type: PaymentOptions.PaymentOrder,
-			amount: parseFloat(card.querySelector('input[name="amount"]').value),
-			currencyCode: CurrencyCode.EUR,
-			variableSymbol: card.querySelector('input[name="variable"]').value,
-			beneficiary: { name: "John Doe" },
-			bankAccounts: [
-				{
-					iban: card.querySelector('input[name="iban"]').value,
-				},
-			],
-		}));
+		const payments = Array.from(paymentCards).map((card) => {
+			const parsedAmount = parseFloat(card.querySelector('input[name="amount"]').value);
+			return {
+				type: PaymentOptions.PaymentOrder,
+				amount: Number.isFinite(parsedAmount) ? parsedAmount : undefined,
+				currencyCode: CurrencyCode.EUR,
+				variableSymbol: card.querySelector('input[name="variable"]').value,
+				beneficiary: { name: "John Doe" },
+				bankAccounts: [
+					{
+						iban: card.querySelector('input[name="iban"]').value,
+					},
+				],
+			};
+		});
 
 		try {
 			const encodedText = encode({

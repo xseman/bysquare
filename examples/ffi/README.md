@@ -14,7 +14,7 @@ from any language supporting C FFI.
 | ----------------- | ------------------------- | ----------------- |
 | [Java](java/)     | Foreign Function & Memory | JDK 22+ (JEP 454) |
 | [C#](csharp/)     | P/Invoke                  | .NET SDK 8.0+     |
-| [PHP](php/)       | Built-in FFI              | PHP 7.4+ with FFI |
+| [PHP](php/)       | Built-in FFI              | PHP 8.0+ with FFI |
 | [Python](python/) | ctypes                    | Python 3.6+       |
 | [Swift](swift/)   | C interoperability        | Swift 5+          |
 | [Dart](dart/)     | dart:ffi                  | Dart SDK 3.7.0+   |

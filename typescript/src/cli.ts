@@ -113,25 +113,31 @@ async function readQrInput(args: string[]): Promise<string> {
 }
 
 async function cmdPayEncode(args: string[]): Promise<void> {
-	const parsed = parseArgs({
-		args: args,
-		allowPositionals: true,
-		options: {
-			"no-deburr": {
-				type: "boolean",
-				short: "D",
+	let parsed;
+	try {
+		parsed = parseArgs({
+			args: args,
+			allowPositionals: true,
+			options: {
+				"no-deburr": {
+					type: "boolean",
+					short: "D",
+				},
+				"no-validate": {
+					type: "boolean",
+					short: "V",
+				},
+				"spec-version": {
+					type: "string",
+					short: "s",
+					default: "1.2.0",
+				},
 			},
-			"no-validate": {
-				type: "boolean",
-				short: "V",
-			},
-			"spec-version": {
-				type: "string",
-				short: "s",
-				default: "1.2.0",
-			},
-		},
-	});
+		});
+	} catch (error) {
+		console.error("Error:", errorMessage(error));
+		process.exit(1);
+	}
 
 	if (parsed.positionals.length === 0) {
 		console.error("Error: missing input file argument");
@@ -215,21 +221,27 @@ async function cmdPay(args: string[]): Promise<void> {
 }
 
 async function cmdInvoiceEncode(args: string[]): Promise<void> {
-	const parsed = parseArgs({
-		args: args,
-		allowPositionals: true,
-		options: {
-			"no-validate": {
-				type: "boolean",
-				short: "V",
+	let parsed;
+	try {
+		parsed = parseArgs({
+			args: args,
+			allowPositionals: true,
+			options: {
+				"no-validate": {
+					type: "boolean",
+					short: "V",
+				},
+				"spec-version": {
+					type: "string",
+					short: "s",
+					default: "1.0.0",
+				},
 			},
-			"spec-version": {
-				type: "string",
-				short: "s",
-				default: "1.0.0",
-			},
-		},
-	});
+		});
+	} catch (error) {
+		console.error("Error:", errorMessage(error));
+		process.exit(1);
+	}
 
 	if (parsed.positionals.length === 0) {
 		console.error("Error: missing input file argument");

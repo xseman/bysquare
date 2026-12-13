@@ -155,6 +155,16 @@ func TestDecodeBase32Hex(t *testing.T) {
 			input:    "CPNMUOJ1========",
 			hasError: true,
 		},
+		{
+			name:     "extra padding after a padded block in strict mode",
+			input:    "CO=======",
+			hasError: true,
+		},
+		{
+			name:     "extra padding after a second block in strict mode",
+			input:    "CPNMUOJ1CO=======",
+			hasError: true,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -305,6 +315,18 @@ func TestDecodeBase32HexInvalidInput(t *testing.T) {
 			input: "CO=CO",
 		},
 		{
+			name:  "one character after a full block",
+			input: "CPNMUOJ1C",
+		},
+		{
+			name:  "three characters",
+			input: "CPN",
+		},
+		{
+			name:  "second block after padding",
+			input: "CO======CO======",
+		},
+		{
 			name:  "single padding character",
 			input: "=",
 		},
@@ -313,8 +335,8 @@ func TestDecodeBase32HexInvalidInput(t *testing.T) {
 			input: "========",
 		},
 		{
-			name:  "non-ASCII case-folding letter",
-			input: "ß",
+			name:  "non-ASCII letter that uppercases to ASCII",
+			input: "ıı",
 		},
 	}
 

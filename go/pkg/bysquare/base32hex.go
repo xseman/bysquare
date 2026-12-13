@@ -50,9 +50,24 @@ func DecodeBase32Hex(input string, loose bool) ([]byte, error) {
 		}
 	}
 
-	// Determine encoder based on padding presence
+	// No group of 5 bytes ends after 1, 3 or 6 characters. The unpadded
+	// decoder drops such a tail instead of rejecting it.
+	switch len(strings.TrimRight(input, "=")) % 8 {
+	case 1, 3, 6:
+		return nil, ErrInvalidBase32Hex
+	}
+
+	// Padded input comes in whole blocks of 8. The padded decoder accepts
+	// extra "=" after the padding a block needs.
+	if !loose && strings.Contains(input, "=") && len(input)%8 != 0 {
+		return nil, ErrInvalidBase32Hex
+	}
+
+	// Determine encoder based on padding presence. Loose input has no trailing
+	// padding left, so any "=" in it is misplaced and the unpadded encoder
+	// rejects it.
 	enc := base32.HexEncoding
-	if !strings.Contains(input, "=") {
+	if loose || !strings.Contains(input, "=") {
 		enc = enc.WithPadding(base32.NoPadding)
 	}
 

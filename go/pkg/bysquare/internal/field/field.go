@@ -131,28 +131,32 @@ func ParseFloat(s string) float64 {
 }
 
 var (
-	// IBAN regex: 2 letters + 2 digits + 11 to 30 alphanumeric (15 to 34 chars, ISO 13616).
+	// ibanRegex is two letters of the country, two check digits and 11 to 30
+	// characters of the account number, 15 to 34 in all (ISO 13616). The
+	// length and the format a country uses are not checked: a list of
+	// countries goes stale and then rejects a valid IBAN.
 	ibanRegex = regexp.MustCompile(`^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$`)
 
-	// BIC regex: 4 letters + 2 letters + 2 alphanumeric + optional 3 alphanumeric
-	bicRegex = regexp.MustCompile(`^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$`)
+	// bicRegex is four letters of the bank, two of the country, two
+	// characters of the location and an optional branch of three. The
+	// country is not checked against ISO 3166.
+	bicRegex = regexp.MustCompile(`^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$`)
 )
 
-// IsValidIBAN checks if IBAN is valid using MOD-97 algorithm.
+// IsValidIBAN checks the IBAN in the form FormatAccountCode writes: its shape
+// and the MOD-97 checksum of ISO 13616.
 func IsValidIBAN(iban string) bool {
-	// Remove spaces and convert to uppercase
-	iban = strings.ReplaceAll(strings.ToUpper(iban), " ", "")
-
-	// Check format
-	if !ibanRegex.MatchString(iban) {
+	electronic := FormatAccountCode(iban)
+	if !ibanRegex.MatchString(electronic) {
 		return false
 	}
 
-	// MOD-97 validation over iban[4:] followed by iban[:4] without allocating.
+	// MOD-97 validation over electronic[4:] followed by electronic[:4]
+	// without allocating.
 	remainder := 0
 
-	for i := range len(iban) {
-		ch := iban[(i+4)%len(iban)]
+	for i := range len(electronic) {
+		ch := electronic[(i+4)%len(electronic)]
 		if ch >= 'A' && ch <= 'Z' {
 			remainder = (remainder*100 + int(ch-'A'+10)) % 97
 		} else {
@@ -163,13 +167,14 @@ func IsValidIBAN(iban string) bool {
 	return remainder == 1
 }
 
-// IsValidBIC checks if BIC is valid.
+// IsValidBIC checks the shape of a BIC (ISO 9362), in either case.
 func IsValidBIC(bic string) bool {
-	bic = strings.ToUpper(bic)
 	return bicRegex.MatchString(bic)
 }
 
-// IsValidCurrencyCode checks if currency code is valid (ISO 4217).
+// IsValidCurrencyCode checks that the currency code is three upper-case
+// letters. The codes of ISO 4217 are not listed: the list changes about once
+// a year, and a stale one rejects a valid currency.
 func IsValidCurrencyCode(code string) bool {
 	if len(code) != 3 {
 		return false

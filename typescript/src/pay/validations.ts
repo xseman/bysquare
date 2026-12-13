@@ -1,9 +1,10 @@
-import validator from "validator";
-
 import { ValidationError } from "../errors.js";
 import {
 	isValidAmount,
+	isValidBic,
+	isValidCurrencyCode,
 	isValidDate,
+	isValidIban,
 } from "../field.js";
 import { Version } from "../types.js";
 import {
@@ -22,8 +23,6 @@ const ErrorMessages = {
 	BeneficiaryName: "Beneficiary name is required.",
 } as const;
 
-const CURRENCY_CODE_REGEX = /^[A-Z]{3}$/;
-
 /**
  * validates bankAccount fields:
  * - iban (ISO 13616)
@@ -33,11 +32,11 @@ export function validateBankAccount(
 	bankAccount: BankAccount,
 	path: string,
 ): void {
-	if (!validator.isIBAN(bankAccount.iban)) {
+	if (!isValidIban(bankAccount.iban)) {
 		throw new ValidationError(ErrorMessages.IBAN, `${path}.iban`);
 	}
 
-	if (bankAccount.bic && !validator.isBIC(bankAccount.bic)) {
+	if (bankAccount.bic && !isValidBic(bankAccount.bic)) {
 		throw new ValidationError(ErrorMessages.BIC, `${path}.bic`);
 	}
 }
@@ -72,7 +71,7 @@ export function validateSimplePayment(
 		throw new ValidationError(ErrorMessages.Amount, `${path}.maxAmount`);
 	}
 
-	if (!CURRENCY_CODE_REGEX.test(simplePayment.currencyCode ?? "")) {
+	if (!isValidCurrencyCode(simplePayment.currencyCode ?? "")) {
 		throw new ValidationError(
 			ErrorMessages.CurrencyCode,
 			`${path}.currencyCode`,

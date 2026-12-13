@@ -1,14 +1,29 @@
 import {
+	describe,
 	expect,
 	test,
 } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import {
 	decodeCount,
 	formatAccountCode,
 	formatDecimal,
 	isValidAmount,
+	isValidBic,
+	isValidCurrencyCode,
+	isValidDate,
+	isValidIban,
 } from "./field.js";
+
+type ValidationCase = {
+	name: string;
+	value: string;
+	valid: boolean;
+};
+
+const SHARED_VALIDATIONS_PATH = join(import.meta.dir, "../../go/pkg/bysquare/internal/field/testdata/validations.json");
 
 test("formatDecimal prints zero", () => {
 	expect(formatDecimal(0)).toBe("0");
@@ -118,4 +133,34 @@ test.each([
 	["1e2", 0],
 ])("decodeCount reads %p capped at 5 as %p", (value, expected) => {
 	expect(decodeCount(value, 5)).toBe(expected);
+});
+
+/**
+ * The cases both implementations must agree on. The file sits in the Go
+ * module, where the test cache of Go sees it change.
+ */
+describe("shared validations", () => {
+	const checks: Record<string, (value: string) => boolean> = {
+		iban: isValidIban,
+		bic: isValidBic,
+		currencyCode: isValidCurrencyCode,
+		date: isValidDate,
+	};
+
+	const content = readFileSync(SHARED_VALIDATIONS_PATH, "utf8");
+	const groups: Record<string, ValidationCase[]> = JSON.parse(content);
+
+	test("covers every check", () => {
+		const names = Object.keys(groups).sort();
+
+		expect(names).toEqual(Object.keys(checks).sort());
+	});
+
+	for (const [group, cases] of Object.entries(groups)) {
+		test.each(cases)(`${group}: $name`, ({ value, valid }) => {
+			const result = checks[group]!(value);
+
+			expect(result).toBe(valid);
+		});
+	}
 });

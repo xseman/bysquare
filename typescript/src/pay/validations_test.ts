@@ -2,11 +2,14 @@
  * Tests for the validations module.
  *
  * Covers:
- * - IBAN validation (format, checksum, country codes)
+ * - IBAN validation (format, checksum)
  * - BIC validation
  * - Currency code validation
  * - Payment and DataModel validation
  * - ValidationError handling and path verification
+ *
+ * The format checks themselves are covered in field_test.ts by the cases the
+ * Go tests read too.
  */
 
 import {

@@ -125,6 +125,15 @@ describe("validateDataModel", () => {
 			expect(() => validateDataModel(model)).toThrow(ValidationError);
 		});
 
+		test("treats a zero currRate and referenceCurrRate as unset, like Go", () => {
+			const model = buildInvoiceDataModel({
+				currRate: 0,
+				referenceCurrRate: 0,
+			});
+
+			expect(() => validateDataModel(model)).not.toThrow();
+		});
+
 		test("rejects invalid foreignCurrencyCode format", () => {
 			const model = buildInvoiceDataModel({
 				foreignCurrencyCode: "usd",

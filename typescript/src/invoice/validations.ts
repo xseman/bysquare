@@ -71,8 +71,8 @@ export function validateDataModel(model: DataModel): void {
 	validateFinite(model.referenceCurrRate, "referenceCurrRate");
 
 	const hasForeign = Boolean(model.foreignCurrencyCode);
-	const hasCurrRate = model.currRate !== undefined;
-	const hasRefRate = model.referenceCurrRate !== undefined;
+	const hasCurrRate = Boolean(model.currRate);
+	const hasRefRate = Boolean(model.referenceCurrRate);
 
 	if (hasForeign !== hasCurrRate || hasForeign !== hasRefRate) {
 		throw new ValidationError(ErrorMessages.ForeignCurrencyGroup, "foreignCurrencyCode");

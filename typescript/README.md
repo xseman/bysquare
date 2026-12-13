@@ -434,7 +434,7 @@ console.log(invoice.supplierParty.partyName);
 - `paymentMeans` must be a non-negative integer
 - `localCurrencyCode` must be a 3-letter uppercase code (ISO 4217)
 - Foreign currency fields (`foreignCurrencyCode`, `currRate`, `referenceCurrRate`)
-  must all be present or all absent
+  must all be present or all absent, and a zero rate counts as absent
 - Supplier party requires `partyName` and postal address with `streetName`,
   `cityName`, `postalZone`, and `country`
 - Customer party requires `partyName`

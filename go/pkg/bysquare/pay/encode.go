@@ -57,8 +57,10 @@ func serialize(data DataModel) string {
 		if p.Type == PaymentOptionsDirectDebit {
 			s = append(s,
 				"1",
-				field.FormatInt(int(p.DirectDebitScheme)),
-				field.FormatInt(int(p.DirectDebitType)),
+				// Required in a direct debit, and zero is a named value,
+				// DirectDebitSchemeOther and DirectDebitTypeOneOff.
+				strconv.Itoa(int(p.DirectDebitScheme)),
+				strconv.Itoa(int(p.DirectDebitType)),
 				field.Sanitize(p.DdVariableSymbol),
 				field.Sanitize(p.DdSpecificSymbol),
 				field.Sanitize(p.DdOriginatorsReferenceInformation),

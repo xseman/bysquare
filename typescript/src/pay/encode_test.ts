@@ -411,6 +411,39 @@ describe("encode enum key names", () => {
 		},
 	);
 
+	test("writes a missing direct debit scheme and type as Other and OneOff, like Go", () => {
+		const data = buildDataModel({
+			payments: [{
+				...buildPaymentOrder(),
+				type: PaymentOptions.DirectDebit,
+			}],
+		});
+
+		const decoded = decode(encode(data));
+		const payment = decoded.payments[0] as DirectDebit;
+
+		expect(payment.directDebitScheme).toBe(DirectDebitScheme.Other);
+		expect(payment.directDebitType).toBe(DirectDebitType.OneOff);
+	});
+
+	test("writes a zero standing order day and month as missing, like Go", () => {
+		const data = buildDataModel({
+			payments: [{
+				...buildPaymentOrder(),
+				type: PaymentOptions.StandingOrder,
+				day: 0,
+				month: 0,
+				periodicity: "Monthly",
+			}],
+		});
+
+		const decoded = decode(encode(data, { validate: false }));
+		const payment = decoded.payments[0] as StandingOrder;
+
+		expect(payment.day).toBeUndefined();
+		expect(payment.month).toBeUndefined();
+	});
+
 	test("ignores prototype keys on enum lookups", () => {
 		const data = buildDataModel({
 			payments: [{

@@ -8,6 +8,8 @@
 import {
 	CurrencyCode,
 	DataModel,
+	DirectDebitScheme,
+	DirectDebitType,
 	PaymentOptions,
 } from "../types.js";
 import {
@@ -30,6 +32,8 @@ export const DIRECT_DEBIT_FIXTURE = {
 			currencyCode: CurrencyCode.EUR,
 			variableSymbol: TEST_SYMBOLS.SIMPLE,
 			beneficiary: { name: "John Doe" },
+			directDebitScheme: DirectDebitScheme.Other,
+			directDebitType: DirectDebitType.OneOff,
 			ddVariableSymbol: TEST_SYMBOLS.SIMPLE,
 		},
 	],
@@ -45,6 +49,8 @@ export const DIRECT_DEBIT_DATA: DataModel = {
 		currencyCode: CurrencyCode.EUR,
 		bankAccounts: [{ iban: TEST_IBANS.SK_VALID }],
 		beneficiary: { name: "Test Creditor" },
+		directDebitScheme: DirectDebitScheme.Other,
+		directDebitType: DirectDebitType.OneOff,
 	}],
 };
 
@@ -68,8 +74,8 @@ export const DIRECT_DEBIT_SERIALIZED = /** dprint-ignore */ [
 	"\t",
 	"\t", "0",
 	"\t", "1",
-	"\t",
-	"\t",
+	"\t", "0",
+	"\t", "0",
 	"\t", "123",
 	"\t",
 	"\t",

@@ -196,6 +196,18 @@ func TestDecodeBase32HexLooseMode(t *testing.T) {
 			expected: []byte{102, 111},
 			hasError: false,
 		},
+		{
+			name:     "partial trailing padding in loose mode",
+			input:    "CO=",
+			expected: []byte{102},
+			hasError: false,
+		},
+		{
+			name:     "extra trailing padding in loose mode",
+			input:    "CPNMUOJ1=",
+			expected: []byte{102, 111, 111, 98, 97},
+			hasError: false,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -272,6 +284,10 @@ func TestDecodeBase32HexInvalidInput(t *testing.T) {
 		{
 			name:  "trailing newline on 7-char input",
 			input: "0000000\n",
+		},
+		{
+			name:  "padding character in middle",
+			input: "CO=CO",
 		},
 	}
 

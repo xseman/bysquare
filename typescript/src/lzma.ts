@@ -46,9 +46,13 @@ export function decompress(body: Uint8Array, uncompressedSize: number): Uint8Arr
 	view.setUint32(1, 131_072, true); // dictionary size 2^17
 	view.setUint32(5, uncompressedSize, true); // bytes 9-12 stay 0 for sizes < 2^32
 
+	const input = new Uint8Array(HEADER_SIZE + body.byteLength);
+	input.set(header, 0);
+	input.set(body, HEADER_SIZE);
+
 	let decompressed: Uint8Array | undefined;
 	try {
-		decompressed = lzma1.decompress(new Uint8Array([...header, ...body]));
+		decompressed = lzma1.decompress(input);
 	} catch (error) {
 		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, { error });
 	}

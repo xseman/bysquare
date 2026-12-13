@@ -1,6 +1,6 @@
 package bysquare
 
-import "math"
+import "math/bits"
 
 // EncodeOptions encodes multiple classifier options by summing their values.
 //
@@ -64,16 +64,12 @@ func DecodeOptions(encoded uint16) []uint16 {
 		return []uint16{}
 	}
 
-	var result []uint16
+	result := make([]uint16, 0, bits.OnesCount16(encoded))
 
-	sum := encoded
-
-	totalOptions := int(math.Floor(math.Log2(float64(sum)))) + 1
-	for i := 1; i <= totalOptions; i++ {
-		next := uint16(math.Pow(2, float64(totalOptions-i)))
-		if next <= sum {
-			sum -= next
-			result = append(result, next)
+	for i := bits.Len16(encoded) - 1; i >= 0; i-- {
+		bit := uint16(1) << i
+		if encoded&bit != 0 {
+			result = append(result, bit)
 		}
 	}
 

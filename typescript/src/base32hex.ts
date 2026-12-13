@@ -75,6 +75,18 @@ export function encode(
  * ... and so on
  * ```
  */
+function decodeChar(code: number): number {
+	// "0"-"9" -> 0..9
+	if (code >= 48 && code <= 57) {
+		return code - 48;
+	}
+	// "A"-"V" -> 10..31
+	if (code >= 65 && code <= 86) {
+		return code - 55;
+	}
+	return -1;
+}
+
 export function decode(
 	input: string,
 	isLoose: boolean = false,
@@ -83,19 +95,29 @@ export function decode(
 		input = input.toUpperCase();
 	}
 
-	input = input.replace(/=+$/, "");
+	const hasPadding = input.endsWith("=");
+	if (!isLoose && hasPadding && input.length % 8 !== 0) {
+		throw new Error("Invalid base32hex string");
+	}
 
-	const rem = input.length % 8;
+	const stripped = input.replace(/=+$/, "");
+	const rem = stripped.length % 8;
 	if (rem === 1 || rem === 3 || rem === 6) {
 		throw new Error("Invalid base32hex string");
 	}
 
-	const output = Array<number>();
+	const padLength = input.length - stripped.length;
+	if (!isLoose && hasPadding && padLength !== (8 - rem) % 8) {
+		throw new Error("Invalid base32hex string");
+	}
+
+	const output = new Uint8Array(Math.floor((stripped.length * 5) / 8));
+	let outIndex = 0;
 	let buffer = 0;
 	let bitsLeft = 0;
 
-	for (let i = 0; i < input.length; i++) {
-		const index = base32Hex.chars.indexOf(input[i]);
+	for (let i = 0; i < stripped.length; i++) {
+		const index = decodeChar(stripped.charCodeAt(i));
 		if (index === -1) {
 			throw new Error("Invalid base32hex string");
 		}
@@ -105,9 +127,9 @@ export function decode(
 
 		if (bitsLeft >= 8) {
 			bitsLeft -= 8;
-			output.push((buffer >> bitsLeft) & 0xFF);
+			output[outIndex++] = (buffer >> bitsLeft) & 0xFF;
 		}
 	}
 
-	return Uint8Array.from(output);
+	return output;
 }

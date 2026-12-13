@@ -31,11 +31,10 @@ func DecodeBase32Hex(input string, loose bool) ([]byte, error) {
 		return nil, ErrInvalidBase32Hex
 	}
 
-	// Loose mode: normalize to uppercase and add padding if needed
+	// Loose mode: normalize to uppercase and strip trailing padding so unpadded
+	// or partially padded strings decode cleanly.
 	if loose {
-		input = strings.ToUpper(input)
-		paddingNeeded := (8 - (len(input) % 8)) % 8
-		input += strings.Repeat("=", paddingNeeded)
+		input = strings.TrimRight(strings.ToUpper(input), "=")
 	}
 
 	// Determine encoder based on padding presence

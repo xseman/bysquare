@@ -1,4 +1,6 @@
-import { crc32 } from "./crc32.js";
+import { crc32Bytes } from "./crc32.js";
+
+const textEncoder = new TextEncoder();
 
 export const EncodeErrorMessage = {
 	/**
@@ -217,13 +219,10 @@ export function buildPayloadLength(length: number): Uint8Array {
  * @see 3.10.
  */
 export function addChecksum(tabbedPayload: string): Uint8Array {
-	const checksum = new ArrayBuffer(4);
-	new DataView(checksum).setUint32(0, crc32(tabbedPayload), true);
+	const byteArray = textEncoder.encode(tabbedPayload);
+	const result = new Uint8Array(4 + byteArray.byteLength);
+	new DataView(result.buffer).setUint32(0, crc32Bytes(byteArray), true);
+	result.set(byteArray, 4);
 
-	const byteArray = new TextEncoder().encode(tabbedPayload);
-
-	return Uint8Array.from([
-		...new Uint8Array(checksum),
-		...Uint8Array.from(byteArray),
-	]);
+	return result;
 }

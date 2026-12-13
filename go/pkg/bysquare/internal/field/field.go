@@ -5,7 +5,6 @@
 package field
 
 import (
-	"fmt"
 	"math"
 	"regexp"
 	"strconv"
@@ -149,27 +148,16 @@ func IsValidIBAN(iban string) bool {
 		return false
 	}
 
-	// MOD-97 validation
-	// Move first 4 characters to end
-	rearranged := iban[4:] + iban[0:4]
-
-	// Convert letters to numbers (A=10, B=11, ..., Z=35)
-	var numeric strings.Builder
-
-	for _, ch := range rearranged {
-		if ch >= 'A' && ch <= 'Z' {
-			fmt.Fprintf(&numeric, "%d", int(ch)-'A'+10)
-		} else {
-			numeric.WriteByte(byte(ch))
-		}
-	}
-
-	// Calculate mod 97
-	numStr := numeric.String()
-
+	// MOD-97 validation over iban[4:] followed by iban[:4] without allocating.
 	remainder := 0
-	for _, digit := range numStr {
-		remainder = (remainder*10 + int(digit-'0')) % 97
+
+	for i := range len(iban) {
+		ch := iban[(i+4)%len(iban)]
+		if ch >= 'A' && ch <= 'Z' {
+			remainder = (remainder*100 + int(ch-'A'+10)) % 97
+		} else {
+			remainder = (remainder*10 + int(ch-'0')) % 97
+		}
 	}
 
 	return remainder == 1

@@ -57,8 +57,10 @@ const deburredLettersMap: { [key: string]: string; } = {
 	'\u0149': "'n", '\u017f': 'ss'
 };
 
-export function deburrLetter(key: string) {
-	return deburredLettersMap[key];
+export function deburrLetter(key: string): string | undefined {
+	return Object.hasOwn(deburredLettersMap, key)
+		? deburredLettersMap[key]
+		: undefined;
 }
 
 /**

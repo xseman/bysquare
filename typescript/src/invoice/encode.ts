@@ -109,21 +109,24 @@ export function serialize(data: DataModel): string {
 	s.push(sanitize(line?.itemEanCode));
 	s.push(sanitize(line?.periodFromDate));
 	s.push(sanitize(line?.periodToDate));
-	s.push(formatDecimal(line?.invoicedQuantity));
+	s.push(line ? formatDecimalRequired(line.invoicedQuantity ?? 0) : undefined);
 
 	// Tax category summaries
 	s.push(data.taxCategorySummaries.length.toString());
+	// The amounts are always written as a number, 0 when unset, as the
+	// official by square library reads an empty amount as 0 and writes it
+	// back as "0".
 	for (const tcs of data.taxCategorySummaries) {
 		s.push(formatDecimalRequired(tcs.classifiedTaxCategory));
-		s.push(formatDecimalRequired(tcs.taxExclusiveAmount));
-		s.push(formatDecimalRequired(tcs.taxAmount));
-		s.push(formatDecimal(tcs.alreadyClaimedTaxExclusiveAmount));
-		s.push(formatDecimal(tcs.alreadyClaimedTaxAmount));
+		s.push(formatDecimalRequired(tcs.taxExclusiveAmount ?? 0));
+		s.push(formatDecimalRequired(tcs.taxAmount ?? 0));
+		s.push(formatDecimalRequired(tcs.alreadyClaimedTaxExclusiveAmount ?? 0));
+		s.push(formatDecimalRequired(tcs.alreadyClaimedTaxAmount ?? 0));
 	}
 
-	// Monetary summary (2 fields)
-	s.push(formatDecimal(data.monetarySummary.payableRoundingAmount));
-	s.push(formatDecimal(data.monetarySummary.paidDepositsAmount));
+	// Monetary summary (2 fields), written as a number like the amounts above
+	s.push(formatDecimalRequired(data.monetarySummary.payableRoundingAmount ?? 0));
+	s.push(formatDecimalRequired(data.monetarySummary.paidDepositsAmount ?? 0));
 
 	// Payment means bitmask
 	s.push(data.paymentMeans ? data.paymentMeans.toString() : undefined);

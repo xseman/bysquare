@@ -196,11 +196,11 @@ export const INVOICE_SERIALIZED = [
 	"0.2", // classifiedTaxCategory
 	"100", // taxExclusiveAmount
 	"20", // taxAmount
-	"", // alreadyClaimedTaxExclusiveAmount
-	"", // alreadyClaimedTaxAmount
+	"0", // alreadyClaimedTaxExclusiveAmount
+	"0", // alreadyClaimedTaxAmount
 	// Monetary summary
-	"", // payableRoundingAmount
-	"", // paidDepositsAmount
+	"0", // payableRoundingAmount
+	"0", // paidDepositsAmount
 	// Payment means
 	"", // paymentMeans
 ].join("\t");

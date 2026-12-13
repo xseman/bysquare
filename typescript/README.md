@@ -438,8 +438,9 @@ console.log(invoice.supplierParty.partyName);
 - Supplier party requires `partyName` and postal address with `streetName`,
   `cityName`, `postalZone`, and `country`
 - Customer party requires `partyName`
-- Exactly one of `numberOfInvoiceLines` or `singleInvoiceLine` must be set,
-  and a single line has exactly one non-empty `itemName` or `itemEanCode`
+- Exactly one of `numberOfInvoiceLines` (a whole number, 0 or more) or
+  `singleInvoiceLine` must be set, and a single line has exactly one non-empty
+  `itemName` or `itemEanCode`
 - At least one tax category summary is required with `classifiedTaxCategory`
   in range [0, 1]
 

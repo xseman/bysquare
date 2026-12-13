@@ -192,14 +192,15 @@ describe("validateDataModel", () => {
 			expect(() => validateDataModel(model)).toThrow(ValidationError);
 		});
 
-		test("rejects non-positive numberOfInvoiceLines", () => {
+		test("accepts zero numberOfInvoiceLines, as the official library does", () => {
 			const model = buildInvoiceDataModel({
 				numberOfInvoiceLines: 0,
 			});
-			expect(() => validateDataModel(model)).toThrow(ValidationError);
+
+			expect(() => validateDataModel(model)).not.toThrow();
 		});
 
-		test.each([1.5, NaN, Infinity])("rejects numberOfInvoiceLines %p", (value) => {
+		test.each([-1, 1.5, NaN, Infinity])("rejects numberOfInvoiceLines %p", (value) => {
 			const model = buildInvoiceDataModel({
 				numberOfInvoiceLines: value,
 			});
@@ -465,28 +466,16 @@ describe("validateDataModel", () => {
 			expect(() => validateDataModel(claimedTax)).toThrow(ValidationError);
 		});
 
-		test("rejects missing required tax amounts", () => {
-			const missingExclusive = buildInvoiceDataModel({
+		test("accepts missing tax amounts as 0, as the official library and Go do", () => {
+			const model = buildInvoiceDataModel({
 				taxCategorySummaries: [{
 					classifiedTaxCategory: 0.2,
 					taxExclusiveAmount: undefined as unknown as number,
-					taxAmount: 20,
-				}],
-			});
-			const missingTax = buildInvoiceDataModel({
-				taxCategorySummaries: [{
-					classifiedTaxCategory: 0.2,
-					taxExclusiveAmount: 100,
 					taxAmount: undefined as unknown as number,
 				}],
 			});
 
-			expect(() => validateDataModel(missingExclusive)).toThrow(
-				expect.objectContaining({ path: "taxCategorySummaries[0].taxExclusiveAmount" }),
-			);
-			expect(() => validateDataModel(missingTax)).toThrow(
-				expect.objectContaining({ path: "taxCategorySummaries[0].taxAmount" }),
-			);
+			expect(() => validateDataModel(model)).not.toThrow();
 		});
 
 		test.each([NaN, Infinity, -Infinity])("rejects non-finite monetarySummary amounts %p", (value) => {

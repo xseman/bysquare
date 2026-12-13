@@ -78,7 +78,8 @@ page:
 		<div
 			id="qrcode"
 			style="width: 200px"
-		/>
+		>
+		</div>
 
 		<script type="module">
 		import { QRCode } from "https://esm.sh/@lostinbrittany/qr-esm@latest";
@@ -308,7 +309,8 @@ page:
 		<div
 			id="qrcode"
 			style="width: 200px"
-		/>
+		>
+		</div>
 
 		<script type="module">
 		import { QRCode } from "https://esm.sh/@lostinbrittany/qr-esm@latest";

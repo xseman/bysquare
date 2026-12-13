@@ -6,11 +6,11 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 
 /**
- * Java example using Foreign Function & Memory API (JEP 454, preview in JDK 21+).
+ * Java example using Foreign Function & Memory API (JEP 454, JDK 22+).
  *
  * Usage:
- *     javac --enable-preview --release 25 Example.java
- *     java --enable-preview --enable-native-access=ALL-UNNAMED Example
+ *     javac Example.java
+ *     java --enable-native-access=ALL-UNNAMED -Djava.library.path=../../../go/bin Example
  */
 public class Example {
     // Config bitflags
@@ -97,19 +97,16 @@ public class Example {
                 "taxExclusiveAmount": 100,
                 "taxAmount": 20
               }],
-              "monetarySummary": {
-                "taxExclusiveAmount": 100,
-                "taxInclusiveAmount": 120
-              }
+              "monetarySummary": {}
             }
             """;
 
         try (var arena = Arena.ofConfined()) {
-            var payJsonPtr = arena.allocateUtf8String(payJson);
+            var payJsonPtr = arena.allocateFrom(payJson);
 
             // PAY: Default config (v1.2.0 + deburr + validate)
             var resultDefault = (MemorySegment) encodeFunc.invoke(payJsonPtr, BYSQUARE_CONFIG_DEFAULT);
-            var qrDefault = resultDefault.reinterpret(Integer.MAX_VALUE).getUtf8String(0L);
+            var qrDefault = resultDefault.reinterpret(Integer.MAX_VALUE).getString(0L);
             freeFunc.invoke(resultDefault);
             if (qrDefault.startsWith("ERROR:")) {
                 throw new RuntimeException("Encoding error: " + qrDefault.substring(6));
@@ -119,7 +116,7 @@ public class Example {
             // PAY: Custom config - version 1.1.0 with deburr only
             int custom = BYSQUARE_DEBURR | BYSQUARE_VERSION_110;
             var resultCustom = (MemorySegment) encodeFunc.invoke(payJsonPtr, custom);
-            var qrCustom = resultCustom.reinterpret(Integer.MAX_VALUE).getUtf8String(0L);
+            var qrCustom = resultCustom.reinterpret(Integer.MAX_VALUE).getString(0L);
             freeFunc.invoke(resultCustom);
             if (qrCustom.startsWith("ERROR:")) {
                 throw new RuntimeException("Encoding error: " + qrCustom.substring(6));
@@ -127,9 +124,9 @@ public class Example {
             System.out.println("PAY custom config:  " + qrCustom);
 
             // PAY: Decode
-            var qrPtr = arena.allocateUtf8String(qrDefault);
+            var qrPtr = arena.allocateFrom(qrDefault);
             var decodeResult = (MemorySegment) decodeFunc.invoke(qrPtr);
-            var decodedJson = decodeResult.reinterpret(Integer.MAX_VALUE).getUtf8String(0L);
+            var decodedJson = decodeResult.reinterpret(Integer.MAX_VALUE).getString(0L);
             freeFunc.invoke(decodeResult);
             if (decodedJson.startsWith("ERROR:")) {
                 throw new RuntimeException("Decoding error: " + decodedJson.substring(6));
@@ -137,9 +134,9 @@ public class Example {
             System.out.println("PAY decoded: " + decodedJson);
 
             // Invoice: Encode with defaults (v1.0.0 + validate)
-            var invoiceJsonPtr = arena.allocateUtf8String(invoiceJson);
+            var invoiceJsonPtr = arena.allocateFrom(invoiceJson);
             var invoiceResult = (MemorySegment) encodeInvoiceFunc.invoke(invoiceJsonPtr, BYSQUARE_CONFIG_DEFAULT);
-            var qrInvoice = invoiceResult.reinterpret(Integer.MAX_VALUE).getUtf8String(0L);
+            var qrInvoice = invoiceResult.reinterpret(Integer.MAX_VALUE).getString(0L);
             freeFunc.invoke(invoiceResult);
             if (qrInvoice.startsWith("ERROR:")) {
                 throw new RuntimeException("Invoice encoding error: " + qrInvoice.substring(6));
@@ -147,9 +144,9 @@ public class Example {
             System.out.println("Invoice: " + qrInvoice);
 
             // Invoice: Decode
-            var qrInvoicePtr = arena.allocateUtf8String(qrInvoice);
+            var qrInvoicePtr = arena.allocateFrom(qrInvoice);
             var invoiceDecodeResult = (MemorySegment) decodeInvoiceFunc.invoke(qrInvoicePtr);
-            var decodedInvoice = invoiceDecodeResult.reinterpret(Integer.MAX_VALUE).getUtf8String(0L);
+            var decodedInvoice = invoiceDecodeResult.reinterpret(Integer.MAX_VALUE).getString(0L);
             freeFunc.invoke(invoiceDecodeResult);
             if (decodedInvoice.startsWith("ERROR:")) {
                 throw new RuntimeException("Invoice decoding error: " + decodedInvoice.substring(6));
@@ -157,8 +154,8 @@ public class Example {
             System.out.println("Invoice decoded: " + decodedInvoice);
 
             // Detect type (0=PAY, 1=Invoice, -1=error)
-            int payType = (int) detectTypeFunc.invoke(arena.allocateUtf8String(qrDefault));
-            int invoiceType = (int) detectTypeFunc.invoke(arena.allocateUtf8String(qrInvoice));
+            int payType = (int) detectTypeFunc.invoke(arena.allocateFrom(qrDefault));
+            int invoiceType = (int) detectTypeFunc.invoke(arena.allocateFrom(qrInvoice));
             System.out.println("QR type (PAY): " + payType);
             System.out.println("QR type (Invoice): " + invoiceType);
         }

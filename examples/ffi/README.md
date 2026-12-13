@@ -12,9 +12,9 @@ from any language supporting C FFI.
 
 | Language          | Implementation            | Requirements      |
 | ----------------- | ------------------------- | ----------------- |
-| [Java](java/)     | Foreign Function & Memory | JDK 19+ (JEP 454) |
+| [Java](java/)     | Foreign Function & Memory | JDK 22+ (JEP 454) |
 | [C#](csharp/)     | P/Invoke                  | .NET SDK 8.0+     |
-| [PHP](php/)       | Built-in FFI              | PHP 7.4+ with FFI |
+| [PHP](php/)       | Built-in FFI              | PHP 8.0+ with FFI |
 | [Python](python/) | ctypes                    | Python 3.6+       |
 | [Swift](swift/)   | C interoperability        | Swift 5+          |
 | [Dart](dart/)     | dart:ffi                  | Dart SDK 3.7.0+   |
@@ -131,7 +131,8 @@ All examples use the same JSON structure:
 				{ "iban": "SK9611000000002918599669" }
 			],
 			"variableSymbol": "987654",
-			"paymentNote": "Payment note"
+			"paymentNote": "Payment note",
+			"beneficiary": { "name": "John Doe" }
 		}
 	]
 }

@@ -78,7 +78,8 @@ page:
 		<div
 			id="qrcode"
 			style="width: 200px"
-		/>
+		>
+		</div>
 
 		<script type="module">
 		import { QRCode } from "https://esm.sh/@lostinbrittany/qr-esm@latest";
@@ -143,7 +144,7 @@ const qrstring = encode({
 const qrstring = encode({
 	payments: [
 		{
-			type: PaymentOptions.StandingOrder, // 3
+			type: PaymentOptions.StandingOrder, // 2
 			amount: 100.0,
 			variableSymbol: "654321",
 			currencyCode: CurrencyCode.EUR, // "EUR"
@@ -160,7 +161,7 @@ const qrstring = encode({
 const qrstring = encode({
 	payments: [
 		{
-			type: PaymentOptions.DirectDebit, // 2
+			type: PaymentOptions.DirectDebit, // 4
 			amount: 25.0,
 			variableSymbol: "789012",
 			currencyCode: CurrencyCode.EUR, // "EUR"
@@ -308,7 +309,8 @@ page:
 		<div
 			id="qrcode"
 			style="width: 200px"
-		/>
+		>
+		</div>
 
 		<script type="module">
 		import { QRCode } from "https://esm.sh/@lostinbrittany/qr-esm@latest";
@@ -512,7 +514,7 @@ all XSD schema restrictions.
 | IBAN             | Validated (format + checksum via ISO 13616), encoded without spaces or hyphens and in upper case |
 | BIC              | Validated (format via ISO 9362), encoded in upper case                                           |
 | Currency         | Validated (3 uppercase letters, ISO 4217 list not checked)                                       |
-| Date             | Validated (ISO 8601 format)                                                                      |
+| Date             | Validated (YYYYMMDD format)                                                                      |
 | Beneficiary name | Required (per spec v1.2.0)                                                                       |
 | Symbols          | Permissive (accepts letters, spaces - XSD pattern not enforced)                                  |
 | Amounts          | Validated (finite, not negative, at most 15 characters)                                          |

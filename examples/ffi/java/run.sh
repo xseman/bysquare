@@ -13,7 +13,7 @@ esac
 
 if [ ! -f "../../../go/bin/${LIB_NAME}" ]; then
     echo "Error: ${LIB_NAME} not found in go/bin."
-    echo "Run ../../build.sh first."
+    echo "Run ../build.sh first."
     exit 1
 fi
 
@@ -23,8 +23,8 @@ if ! command -v javac &> /dev/null; then
 fi
 
 echo "Compiling Java example..."
-javac --enable-preview --release 21 Example.java
+javac Example.java
 
 echo "Running Java FFI example..."
 export LD_LIBRARY_PATH=../../../go/bin:$LD_LIBRARY_PATH
-/usr/lib/jvm/java-21-openjdk/bin/java --enable-preview --enable-native-access=ALL-UNNAMED Example
+java --enable-native-access=ALL-UNNAMED -Djava.library.path=../../../go/bin Example

@@ -7,7 +7,7 @@
 		"indentWidth": 4
 	},
 	"markup": {
-		"html.normal.selfClosing": true,
+		"html.normal.selfClosing": false,
 		"html.void.selfClosing": true,
 		"singleAttrSameLine": true,
 		"maxAttrsPerLine": 1

@@ -48,14 +48,15 @@
 				<div
 					style="width: 200px"
 					id="qrcode"
-				/>
+				>
+				</div>
 			</div>
 		</div>
 
 		<pre
 			id="encodedText"
 			style="word-wrap: break-word; white-space: pre-wrap"
-		/>
+		></pre>
 	</body>
 
 	<script type="module">
@@ -116,14 +117,23 @@
 		}
 
 		render = () => {
-			const encodedText = this.getEncodedText(
-				this.ibanInput.value,
-				this.amountInput.value,
-				this.variableInput.value,
-			);
+			const parsedAmount = parseFloat(this.amountInput.value);
+			const amount = Number.isFinite(parsedAmount) ? parsedAmount : undefined;
 
-			this.encodedTextDiv.innerText = encodedText;
-			this.renderQrCode(this.qrContainer, encodedText);
+			try {
+				const encodedText = this.getEncodedText(
+					this.ibanInput.value,
+					amount,
+					this.variableInput.value,
+				);
+
+				this.encodedTextDiv.innerText = encodedText;
+				this.renderQrCode(this.qrContainer, encodedText);
+			} catch (error) {
+				console.error("Encoding error:", error);
+				this.encodedTextDiv.innerText = error.message;
+				this.qrContainer.innerHTML = "";
+			}
 		};
 	}
 

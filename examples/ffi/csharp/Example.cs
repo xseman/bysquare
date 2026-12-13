@@ -17,20 +17,20 @@ class Example
     // Invoice defaults: v1.0.0 + validate (no deburr)
     private const int BYSQUARE_CONFIG_DEFAULT = -1;
 
-    [DllImport(LibName, EntryPoint = "bysquare_pay_encode", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    private static extern IntPtr bysquare_pay_encode_raw(string jsonData, int config);
+    [DllImport(LibName, EntryPoint = "bysquare_pay_encode", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr bysquare_pay_encode_raw([MarshalAs(UnmanagedType.LPUTF8Str)] string jsonData, int config);
 
-    [DllImport(LibName, EntryPoint = "bysquare_pay_decode", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    private static extern IntPtr bysquare_pay_decode_raw(string qrString);
+    [DllImport(LibName, EntryPoint = "bysquare_pay_decode", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr bysquare_pay_decode_raw([MarshalAs(UnmanagedType.LPUTF8Str)] string qrString);
 
-    [DllImport(LibName, EntryPoint = "bysquare_invoice_encode", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    private static extern IntPtr bysquare_invoice_encode_raw(string jsonData, int config);
+    [DllImport(LibName, EntryPoint = "bysquare_invoice_encode", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr bysquare_invoice_encode_raw([MarshalAs(UnmanagedType.LPUTF8Str)] string jsonData, int config);
 
-    [DllImport(LibName, EntryPoint = "bysquare_invoice_decode", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    private static extern IntPtr bysquare_invoice_decode_raw(string qrString);
+    [DllImport(LibName, EntryPoint = "bysquare_invoice_decode", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr bysquare_invoice_decode_raw([MarshalAs(UnmanagedType.LPUTF8Str)] string qrString);
 
-    [DllImport(LibName, EntryPoint = "bysquare_detect_type", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    private static extern int bysquare_detect_type_raw(string qrString);
+    [DllImport(LibName, EntryPoint = "bysquare_detect_type", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int bysquare_detect_type_raw([MarshalAs(UnmanagedType.LPUTF8Str)] string qrString);
 
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl)]
     private static extern void bysquare_free(IntPtr ptr);
@@ -39,7 +39,7 @@ class Example
     private static string bysquare_pay_encode(string jsonData, int config)
     {
         IntPtr ptr = bysquare_pay_encode_raw(jsonData, config);
-        string result = Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
+        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
         bysquare_free(ptr);
 
         if (result.StartsWith("ERROR:"))
@@ -54,7 +54,7 @@ class Example
     private static string bysquare_pay_decode(string qrString)
     {
         IntPtr ptr = bysquare_pay_decode_raw(qrString);
-        string result = Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
+        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
         bysquare_free(ptr);
 
         if (result.StartsWith("ERROR:"))
@@ -69,7 +69,7 @@ class Example
     private static string bysquare_invoice_encode(string jsonData, int config)
     {
         IntPtr ptr = bysquare_invoice_encode_raw(jsonData, config);
-        string result = Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
+        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
         bysquare_free(ptr);
 
         if (result.StartsWith("ERROR:"))
@@ -84,7 +84,7 @@ class Example
     private static string bysquare_invoice_decode(string qrString)
     {
         IntPtr ptr = bysquare_invoice_decode_raw(qrString);
-        string result = Marshal.PtrToStringAnsi(ptr) ?? string.Empty;
+        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
         bysquare_free(ptr);
 
         if (result.StartsWith("ERROR:"))
@@ -132,10 +132,7 @@ class Example
     ""taxExclusiveAmount"": 100,
     ""taxAmount"": 20
   }],
-  ""monetarySummary"": {
-    ""taxExclusiveAmount"": 100,
-    ""taxInclusiveAmount"": 120
-  }
+  ""monetarySummary"": {}
 }";
 
         // PAY: Use default config (v1.2.0 + deburr + validate)

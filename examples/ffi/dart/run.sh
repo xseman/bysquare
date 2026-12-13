@@ -13,7 +13,7 @@ esac
 
 if [ ! -f "../../../go/bin/${LIB_NAME}" ]; then
     echo "Error: ${LIB_NAME} not found in go/bin."
-    echo "Run ../../build.sh first."
+    echo "Run ../build.sh first."
     exit 1
 fi
 

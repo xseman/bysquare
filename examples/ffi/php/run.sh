@@ -13,7 +13,7 @@ esac
 
 if [ ! -f "../../../go/bin/${LIB_NAME}" ]; then
     echo "Error: ${LIB_NAME} not found in go/bin."
-    echo "Run ../../build.sh first."
+    echo "Run ../build.sh first."
     exit 1
 fi
 
@@ -26,6 +26,7 @@ fi
 # Check if FFI extension is enabled
 if ! php -m | grep -q FFI; then
     echo "Error: PHP FFI extension is not enabled"
+    exit 1
 fi
 
 echo "Running PHP FFI example..."

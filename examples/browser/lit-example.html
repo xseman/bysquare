@@ -47,14 +47,14 @@
 
 	class BysquareForm extends LitElement {
 		static properties = {
-			amount: { type: Number },
+			amount: { type: String },
 			iban: { type: String },
 			variable: { type: String },
 		};
 
 		constructor() {
 			super();
-			this.amount = 100;
+			this.amount = "100";
 			this.iban = "SK9611000000002918599669";
 			this.variable = "123";
 		}
@@ -106,10 +106,11 @@
 		}
 
 		_dispatchChange() {
+			const parsedAmount = parseFloat(this.amount);
 			this.dispatchEvent(
 				new CustomEvent("form-change", {
 					detail: {
-						amount: this.amount,
+						amount: Number.isFinite(parsedAmount) ? parsedAmount : undefined,
 						iban: this.iban,
 						variable: this.variable,
 					},
@@ -132,10 +133,11 @@
 		}
 
 		updated(changedProperties) {
-			if (changedProperties.has("encodedText") && this.encodedText) {
+			if (changedProperties.has("encodedText")) {
 				const container = this.shadowRoot.getElementById("qr-container");
 				if (container) {
 					container.innerHTML = "";
+					if (!this.encodedText) return;
 					try {
 						container.appendChild(QRCode.generateSVG(this.encodedText));
 					} catch (error) {
@@ -188,6 +190,7 @@
 				text.encodedText = encodedText;
 			} catch (error) {
 				console.error("Encoding error:", error);
+				qr.encodedText = "";
 				text.encodedText = error.message;
 			}
 		}

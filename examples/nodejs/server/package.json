@@ -2,12 +2,9 @@
 	"author": "Filip Seman",
 	"type": "module",
 	"scripts": {
-		"start": "TS_NODE_TRANSPILE_ONLY=true node --no-warnings --loader=ts-node/esm ./main.ts"
+		"start": "node main.ts"
 	},
 	"dependencies": {
 		"bysquare": "latest"
-	},
-	"devDependencies": {
-		"ts-node": "~10.9.0"
 	}
 }

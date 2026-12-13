@@ -89,10 +89,7 @@ const _invoiceJson = '''
 			"taxAmount": 20
 		}
 	],
-	"monetarySummary": {
-		"taxExclusiveAmount": 100,
-		"taxInclusiveAmount": 120
-	}
+	"monetarySummary": {}
 }''';
 
 void main() {

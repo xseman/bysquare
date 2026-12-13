@@ -116,14 +116,22 @@
 		}
 
 		render = () => {
-			const encodedText = this.getEncodedText(
-				this.ibanInput.value,
-				this.amountInput.value,
-				this.variableInput.value,
-			);
+			const parsedAmount = parseFloat(this.amountInput.value);
+			const amount = Number.isFinite(parsedAmount) ? parsedAmount : undefined;
 
-			this.encodedTextDiv.innerText = encodedText;
-			this.renderQrCode(this.qrContainer, encodedText);
+			try {
+				const encodedText = this.getEncodedText(
+					this.ibanInput.value,
+					amount,
+					this.variableInput.value,
+				);
+
+				this.encodedTextDiv.innerText = encodedText;
+				this.renderQrCode(this.qrContainer, encodedText);
+			} catch (error) {
+				console.error("Encoding error:", error);
+				this.encodedTextDiv.innerText = error.message;
+			}
 		};
 	}
 

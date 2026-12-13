@@ -31,3 +31,4 @@ const data = {
 } satisfies DataModel;
 
 const encoded = encode(data);
+console.log(encoded);

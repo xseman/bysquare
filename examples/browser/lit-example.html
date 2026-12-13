@@ -66,7 +66,7 @@
 						<input
 							style="width: 100%; margin-top: 0.5rem;"
 							type="number"
-							.value=${this.amount}
+							.value=${this.amount ?? ""}
 							@input=${this._handleAmountChange}
 						/>
 					</label>
@@ -91,7 +91,8 @@
 		}
 
 		_handleAmountChange(e) {
-			this.amount = e.target.value;
+			const parsed = parseFloat(e.target.value);
+			this.amount = Number.isFinite(parsed) ? parsed : undefined;
 			this._dispatchChange();
 		}
 

@@ -113,31 +113,25 @@ async function readQrInput(args: string[]): Promise<string> {
 }
 
 async function cmdPayEncode(args: string[]): Promise<void> {
-	let parsed;
-	try {
-		parsed = parseArgs({
-			args: args,
-			allowPositionals: true,
-			options: {
-				"no-deburr": {
-					type: "boolean",
-					short: "D",
-				},
-				"no-validate": {
-					type: "boolean",
-					short: "V",
-				},
-				"spec-version": {
-					type: "string",
-					short: "s",
-					default: "1.2.0",
-				},
+	const parsed = parseArgs({
+		args: args,
+		allowPositionals: true,
+		options: {
+			"no-deburr": {
+				type: "boolean",
+				short: "D",
 			},
-		});
-	} catch (error) {
-		console.error("Error:", errorMessage(error));
-		process.exit(1);
-	}
+			"no-validate": {
+				type: "boolean",
+				short: "V",
+			},
+			"spec-version": {
+				type: "string",
+				short: "s",
+				default: "1.2.0",
+			},
+		},
+	});
 
 	if (parsed.positionals.length === 0) {
 		console.error("Error: missing input file argument");
@@ -221,27 +215,21 @@ async function cmdPay(args: string[]): Promise<void> {
 }
 
 async function cmdInvoiceEncode(args: string[]): Promise<void> {
-	let parsed;
-	try {
-		parsed = parseArgs({
-			args: args,
-			allowPositionals: true,
-			options: {
-				"no-validate": {
-					type: "boolean",
-					short: "V",
-				},
-				"spec-version": {
-					type: "string",
-					short: "s",
-					default: "1.0.0",
-				},
+	const parsed = parseArgs({
+		args: args,
+		allowPositionals: true,
+		options: {
+			"no-validate": {
+				type: "boolean",
+				short: "V",
 			},
-		});
-	} catch (error) {
-		console.error("Error:", errorMessage(error));
-		process.exit(1);
-	}
+			"spec-version": {
+				type: "string",
+				short: "s",
+				default: "1.0.0",
+			},
+		},
+	});
 
 	if (parsed.positionals.length === 0) {
 		console.error("Error: missing input file argument");
@@ -378,6 +366,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-	console.error("Fatal error:", error);
+	console.error("Error:", errorMessage(error));
 	process.exit(1);
 });

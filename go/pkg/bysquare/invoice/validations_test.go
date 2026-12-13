@@ -1,8 +1,11 @@
 package invoice
 
 import (
+	"errors"
 	"math"
 	"testing"
+
+	"github.com/xseman/bysquare/go/pkg/bysquare"
 )
 
 func TestValidateDataModel(t *testing.T) {
@@ -331,5 +334,21 @@ func TestValidateDataModel(t *testing.T) {
 				t.Errorf("ValidateDataModel() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestValidateDataModelNaNRateWithoutForeignCurrency(t *testing.T) {
+	model := minimalInvoice()
+	model.CurrRate = math.NaN()
+
+	err := ValidateDataModel(model)
+
+	var valErr *bysquare.ValidationError
+	if !errors.As(err, &valErr) {
+		t.Fatalf("ValidateDataModel() error = %v, want ValidationError", err)
+	}
+
+	if valErr.Path != "currRate" {
+		t.Errorf("ValidationError.Path = %q, want %q", valErr.Path, "currRate")
 	}
 }

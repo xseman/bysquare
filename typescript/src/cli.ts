@@ -366,6 +366,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error) => {
-	console.error("Fatal error:", error);
+	console.error("Error:", errorMessage(error));
 	process.exit(1);
 });

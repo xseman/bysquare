@@ -12,6 +12,7 @@ const PACKAGE_JSON = JSON.parse(PACKAGE_TEXT);
 const PKG_VERSION: string = PACKAGE_JSON.version;
 const EXAMPLE_JSON = join(import.meta.dir, "../../examples/cli/example.json");
 const EXAMPLE_JSONL = join(import.meta.dir, "../../examples/cli/example.jsonl");
+const EXAMPLE_INVOICE_JSON = join(import.meta.dir, "../../examples/cli/invoice.json");
 
 // Base32hex alphabet: digits 0-9 and letters A-V
 const BASE32HEX_PATTERN = /^[0-9A-V]+$/;
@@ -213,4 +214,32 @@ test("auto-detect decode pay QR string", async () => {
 	expect(parsed.invoiceId).toBe("random-id");
 	expect(parsed.payments).toHaveLength(1);
 	expect(parsed.payments[0].amount).toBe(100);
+});
+
+test("invoice encode, decode, and auto-detect round trip", async () => {
+	const encodeResult = await runCli(["invoice", "encode", EXAMPLE_INVOICE_JSON]);
+
+	expect(encodeResult.exitCode).toBe(0);
+	expect(encodeResult.stdout).toMatch(BASE32HEX_PATTERN);
+
+	const decodeResult = await runCli(["invoice", "decode", encodeResult.stdout]);
+
+	expect(decodeResult.exitCode).toBe(0);
+	expect(JSON.parse(decodeResult.stdout).invoiceId).toBe("FV2024001");
+
+	const autoResult = await runCli(["decode", encodeResult.stdout]);
+
+	expect(autoResult.exitCode).toBe(0);
+	expect(JSON.parse(autoResult.stdout).invoiceId).toBe("FV2024001");
+});
+
+test.each([
+	{ command: "pay", file: EXAMPLE_JSON },
+	{ command: "invoice", file: EXAMPLE_INVOICE_JSON },
+])("reports unknown flag cleanly for $command encode", async ({ command, file }) => {
+	const result = await runCli([command, "encode", "--unknown-flag", file]);
+
+	expect(result.exitCode).toBe(1);
+	expect(result.stderr).toStartWith("Error:");
+	expect(result.stderr).not.toContain("Fatal error:");
 });

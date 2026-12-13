@@ -162,4 +162,21 @@ describe("base32hex decoding", () => {
 		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
 		expect(() => decode(invalidInput, true)).toThrow("Invalid base32hex string");
 	});
+
+	test.each(["=", "========", "CO=CO", "ß"])("rejects invalid input %p in strict and loose modes", (invalidInput) => {
+		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
+		expect(() => decode(invalidInput, true)).toThrow("Invalid base32hex string");
+	});
+
+	test.each(["CO=", "CPNMU=", "CPNMUOJ1=", "CPNMUOJ1========"])(
+		"rejects invalid padding %p in strict mode",
+		(invalidInput) => {
+			expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
+		},
+	);
+
+	test("accepts trailing padding in loose mode", () => {
+		expect(decode("CO=", true)).toEqual(new Uint8Array([102]));
+		expect(decode("CPNMUOJ1=", true)).toEqual(new Uint8Array([102, 111, 111, 98, 97]));
+	});
 });

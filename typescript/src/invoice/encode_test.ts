@@ -57,6 +57,16 @@ describe("serialize", () => {
 		expect(fields[7]).toBe("");
 		expect(fields[8]).toBe("");
 	});
+
+	test("paymentMeans serializes as empty when zero", () => {
+		const model = buildInvoiceDataModel({
+			paymentMeans: 0,
+		});
+
+		const fields = serialize(model).split("\t");
+
+		expect(fields[fields.length - 1]).toBe("");
+	});
 });
 
 describe("encode", () => {

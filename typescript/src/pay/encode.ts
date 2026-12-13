@@ -271,11 +271,12 @@ export function encode(
 	const payloadChecked = addChecksum(payloadTabbed);
 	const lzmaBody = lzma.compress(payloadChecked);
 
-	const output = new Uint8Array([
-		...buildBysquareHeader([0x00, version, 0x00, 0x00]),
-		...buildPayloadLength(payloadChecked.byteLength),
-		...lzmaBody,
-	]);
+	const header = buildBysquareHeader([0x00, version, 0x00, 0x00]);
+	const payloadLength = buildPayloadLength(payloadChecked.byteLength);
+	const output = new Uint8Array(header.length + payloadLength.byteLength + lzmaBody.byteLength);
+	output.set(header, 0);
+	output.set(payloadLength, header.length);
+	output.set(lzmaBody, header.length + payloadLength.byteLength);
 
 	return base32hex.encode(output, false);
 }

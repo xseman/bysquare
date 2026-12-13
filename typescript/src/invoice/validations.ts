@@ -31,13 +31,19 @@ function validateRequired(value: unknown, path: string): void {
 }
 
 function validateDate(value: string | undefined, path: string): void {
-	if (value !== undefined && !isValidDate(value)) {
+	if (value && !isValidDate(value)) {
 		throw new ValidationError(ErrorMessages.Date, path);
 	}
 }
 
 function validateFinite(value: number | undefined, path: string): void {
 	if (value !== undefined && !Number.isFinite(value)) {
+		throw new ValidationError(ErrorMessages.FiniteNumber, path);
+	}
+}
+
+function validateRequiredFinite(value: number, path: string): void {
+	if (!Number.isFinite(value)) {
 		throw new ValidationError(ErrorMessages.FiniteNumber, path);
 	}
 }
@@ -61,7 +67,10 @@ export function validateDataModel(model: DataModel): void {
 		throw new ValidationError(ErrorMessages.CurrencyCode, "localCurrencyCode");
 	}
 
-	const hasForeign = model.foreignCurrencyCode !== undefined;
+	validateFinite(model.currRate, "currRate");
+	validateFinite(model.referenceCurrRate, "referenceCurrRate");
+
+	const hasForeign = Boolean(model.foreignCurrencyCode);
 	const hasCurrRate = model.currRate !== undefined;
 	const hasRefRate = model.referenceCurrRate !== undefined;
 
@@ -72,9 +81,6 @@ export function validateDataModel(model: DataModel): void {
 	if (hasForeign && !CURRENCY_CODE_REGEX.test(model.foreignCurrencyCode!)) {
 		throw new ValidationError(ErrorMessages.CurrencyCode, "foreignCurrencyCode");
 	}
-
-	validateFinite(model.currRate, "currRate");
-	validateFinite(model.referenceCurrRate, "referenceCurrRate");
 
 	// Supplier party
 	validateRequired(model.supplierParty, "supplierParty");
@@ -140,8 +146,8 @@ export function validateDataModel(model: DataModel): void {
 
 		validateFinite(line.invoicedQuantity, "singleInvoiceLine.invoicedQuantity");
 
-		const hasFrom = line.periodFromDate !== undefined;
-		const hasTo = line.periodToDate !== undefined;
+		const hasFrom = Boolean(line.periodFromDate);
+		const hasTo = Boolean(line.periodToDate);
 		if (hasFrom !== hasTo) {
 			throw new ValidationError(
 				ErrorMessages.PeriodDateConsistency,
@@ -178,8 +184,8 @@ export function validateDataModel(model: DataModel): void {
 			);
 		}
 
-		validateFinite(summary.taxExclusiveAmount, `${path}.taxExclusiveAmount`);
-		validateFinite(summary.taxAmount, `${path}.taxAmount`);
+		validateRequiredFinite(summary.taxExclusiveAmount, `${path}.taxExclusiveAmount`);
+		validateRequiredFinite(summary.taxAmount, `${path}.taxAmount`);
 		validateFinite(
 			summary.alreadyClaimedTaxExclusiveAmount,
 			`${path}.alreadyClaimedTaxExclusiveAmount`,

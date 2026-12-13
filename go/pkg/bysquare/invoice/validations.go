@@ -112,6 +112,14 @@ func ValidateDataModel(model DataModel) error {
 	}
 
 	// Foreign currency group validation
+	if err := validateFinite(model.CurrRate, "currRate"); err != nil {
+		return err
+	}
+
+	if err := validateFinite(model.ReferenceCurrRate, "referenceCurrRate"); err != nil {
+		return err
+	}
+
 	hasForeign := model.ForeignCurrencyCode != ""
 	hasCurrRate := model.CurrRate != 0
 	hasRefRate := model.ReferenceCurrRate != 0
@@ -128,14 +136,6 @@ func ValidateDataModel(model DataModel) error {
 			Message: errorMessages.CurrencyCode,
 			Path:    "foreignCurrencyCode",
 		}
-	}
-
-	if err := validateFinite(model.CurrRate, "currRate"); err != nil {
-		return err
-	}
-
-	if err := validateFinite(model.ReferenceCurrRate, "referenceCurrRate"); err != nil {
-		return err
 	}
 
 	// Supplier party

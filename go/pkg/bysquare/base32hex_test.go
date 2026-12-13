@@ -140,6 +140,31 @@ func TestDecodeBase32Hex(t *testing.T) {
 			expected: []byte{102, 111, 111, 98, 97, 114},
 			hasError: false,
 		},
+		{
+			name:     "partial padding in strict mode",
+			input:    "CO=",
+			hasError: true,
+		},
+		{
+			name:     "extra padding in strict mode",
+			input:    "CPNMUOJ1=",
+			hasError: true,
+		},
+		{
+			name:     "full padding block in strict mode",
+			input:    "CPNMUOJ1========",
+			hasError: true,
+		},
+		{
+			name:     "extra padding after a padded block in strict mode",
+			input:    "CO=======",
+			hasError: true,
+		},
+		{
+			name:     "extra padding after a second block in strict mode",
+			input:    "CPNMUOJ1CO=======",
+			hasError: true,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -194,6 +219,18 @@ func TestDecodeBase32HexLooseMode(t *testing.T) {
 			name:     "mixed case in loose mode",
 			input:    "CpNg",
 			expected: []byte{102, 111},
+			hasError: false,
+		},
+		{
+			name:     "partial trailing padding in loose mode",
+			input:    "CO=",
+			expected: []byte{102},
+			hasError: false,
+		},
+		{
+			name:     "extra trailing padding in loose mode",
+			input:    "CPNMUOJ1=",
+			expected: []byte{102, 111, 111, 98, 97},
 			hasError: false,
 		},
 	}
@@ -272,6 +309,34 @@ func TestDecodeBase32HexInvalidInput(t *testing.T) {
 		{
 			name:  "trailing newline on 7-char input",
 			input: "0000000\n",
+		},
+		{
+			name:  "padding character in middle",
+			input: "CO=CO",
+		},
+		{
+			name:  "one character after a full block",
+			input: "CPNMUOJ1C",
+		},
+		{
+			name:  "three characters",
+			input: "CPN",
+		},
+		{
+			name:  "second block after padding",
+			input: "CO======CO======",
+		},
+		{
+			name:  "single padding character",
+			input: "=",
+		},
+		{
+			name:  "only padding characters",
+			input: "========",
+		},
+		{
+			name:  "non-ASCII letter that uppercases to ASCII",
+			input: "ıı",
 		},
 	}
 

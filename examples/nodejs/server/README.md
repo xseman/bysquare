@@ -17,7 +17,7 @@ See [main.ts](main.ts) for the complete example.
 
 Works with multiple JavaScript runtimes:
 
-**Node.js:**
+**Node.js** (22.18+, runs TypeScript natively):
 
 ```bash
 npm start

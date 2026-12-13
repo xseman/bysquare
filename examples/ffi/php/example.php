@@ -60,10 +60,7 @@ $invoiceData = [
         'taxExclusiveAmount' => 100,
         'taxAmount' => 20
     ]],
-    'monetarySummary' => [
-        'taxExclusiveAmount' => 100,
-        'taxInclusiveAmount' => 120
-    ]
+    'monetarySummary' => new stdClass()
 ];
 
 $payJson = json_encode($paymentData);

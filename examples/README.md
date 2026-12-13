@@ -24,7 +24,7 @@ Server-side examples:
 
 Use bysquare from other programming languages via C FFI:
 
-- [Java](ffi/java/) - Using the Foreign Function & Memory API (JDK 19+)
+- [Java](ffi/java/) - Using the Foreign Function & Memory API (JDK 22+)
 - [C#](ffi/csharp/) - Using P/Invoke
 - [PHP](ffi/php/) - Using FFI extension
 - [Python](ffi/python/) - Using ctypes

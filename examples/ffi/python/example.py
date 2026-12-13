@@ -68,10 +68,7 @@ invoice_data = {
         "taxExclusiveAmount": 100,
         "taxAmount": 20
     }],
-    "monetarySummary": {
-        "taxExclusiveAmount": 100,
-        "taxInclusiveAmount": 120
-    }
+    "monetarySummary": {}
 }
 
 pay_json_bytes = json.dumps(payment_data).encode('utf-8')

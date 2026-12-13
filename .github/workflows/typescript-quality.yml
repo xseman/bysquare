@@ -8,6 +8,7 @@ on:
             - "typescript/src/**"
             - "typescript/package.json"
             - "typescript/tsconfig.json"
+            - "go/pkg/bysquare/internal/field/testdata/validations.json"
             - ".github/workflows/typescript-quality.yml"
     push:
         branches:
@@ -16,6 +17,7 @@ on:
             - "typescript/src/**"
             - "typescript/package.json"
             - "typescript/tsconfig.json"
+            - "go/pkg/bysquare/internal/field/testdata/validations.json"
             - ".github/workflows/typescript-quality.yml"
     workflow_dispatch:
         inputs:

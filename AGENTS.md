@@ -36,6 +36,10 @@ download them from these links:
   payload in both, and each side decodes the other's QR strings. Only the
   LZMA bytes differ, the two encoders make different match choices. A change
   to serialization is a change to both implementations, or to neither.
+- The format checks (IBAN, BIC, currency code, date) accept and reject the
+  same input in both. `go/pkg/bysquare/internal/field/testdata/validations.json`
+  holds the cases and both test suites read it: a change to a check starts
+  with a case there.
 - The public APIs mirror each other name for name (`decodeHeader` is
   `bysquare.DecodeHeader`), and `EncodeError`, `DecodeError` and
   `ValidationError` carry the same messages and paths. Check the other

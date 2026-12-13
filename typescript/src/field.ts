@@ -1,5 +1,3 @@
-import validator from "validator";
-
 /**
  * Sanitize field value by replacing tab characters with space.
  *
@@ -102,19 +100,75 @@ export function decodeString(value: string | undefined): string | undefined {
 /**
  * Checks that the date is YYYYMMDD and names a real calendar day, leap years
  * and month lengths included.
- *
- * TODO: remove after release https://github.com/validatorjs/validator.js/pull/2659
  */
 export function isValidDate(date: string): boolean {
 	if (!/^\d{8}$/.test(date)) {
 		return false;
 	}
 
-	const isoFormat = `${date.substring(0, 4)}-${date.substring(4, 6)}-${date.substring(6, 8)}`;
+	const year = Number(date.substring(0, 4));
+	const month = Number(date.substring(4, 6));
+	const day = Number(date.substring(6, 8));
 
-	return validator.isDate(isoFormat, {
-		format: "YYYY-MM-DD",
-		strictMode: true,
-		delimiters: ["-"],
-	});
+	// setUTCFullYear takes the year as written, Date.UTC reads 0 to 99 as 19xx.
+	const parsed = new Date(0);
+	parsed.setUTCFullYear(year, month - 1, day);
+
+	return parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
+
+/**
+ * Two letters of the country, two check digits and 11 to 30 characters of
+ * the account number, 15 to 34 in all (ISO 13616). The length and the format
+ * a country uses are not checked: a list of countries goes stale and then
+ * rejects a valid IBAN.
+ */
+const IBAN_PATTERN = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
+
+/**
+ * Checks the IBAN in the form formatAccountCode writes: its shape and the
+ * MOD-97 checksum of ISO 13616.
+ */
+export function isValidIban(iban: string): boolean {
+	const electronic = formatAccountCode(iban)!;
+	if (!IBAN_PATTERN.test(electronic)) {
+		return false;
+	}
+
+	// The checksum reads the IBAN with its first four characters moved to the
+	// end and each letter as two digits, A as 10 up to Z as 35.
+	const rearranged = electronic.substring(4) + electronic.substring(0, 4);
+
+	let remainder = 0;
+	for (const character of rearranged) {
+		const value = Number.parseInt(character, 36);
+		const shift = value > 9 ? 100 : 10;
+
+		remainder = (remainder * shift + value) % 97;
+	}
+
+	return remainder === 1;
+}
+
+/**
+ * Four letters of the bank, two of the country, two characters of the
+ * location and an optional branch of three. The country is not checked
+ * against ISO 3166.
+ */
+const BIC_PATTERN = /^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/;
+
+/**
+ * Checks the shape of a BIC (ISO 9362), in either case.
+ */
+export function isValidBic(bic: string): boolean {
+	return BIC_PATTERN.test(bic);
+}
+
+/**
+ * Checks that the currency code is three upper-case letters. The codes of
+ * ISO 4217 are not listed: the list changes about once a year, and a stale
+ * one rejects a valid currency.
+ */
+export function isValidCurrencyCode(code: string): boolean {
+	return /^[A-Z]{3}$/.test(code);
 }

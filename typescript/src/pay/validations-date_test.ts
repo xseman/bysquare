@@ -1,7 +1,7 @@
 /**
  * Comprehensive tests for YYYYMMDD date validation.
  *
- * Validates both paymentDueDate and lastDate fields using validator.js library.
+ * Validates both paymentDueDate and lastDate fields.
  *
  * Coverage:
  * - Format validation (exactly 8 digits in YYYYMMDD format)

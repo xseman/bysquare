@@ -58,6 +58,35 @@ describe("serialize", () => {
 		expect(fields[8]).toBe("");
 	});
 
+	test("zero serializes as empty in optional numbers and as 0 in required ones", () => {
+		const model = buildInvoiceDataModel({
+			currRate: 0,
+			referenceCurrRate: 0,
+			numberOfInvoiceLines: undefined,
+			singleInvoiceLine: {
+				itemName: "Test",
+				invoicedQuantity: 0,
+			},
+			taxCategorySummaries: [{
+				classifiedTaxCategory: 0,
+				taxExclusiveAmount: 0,
+				taxAmount: 0,
+				alreadyClaimedTaxExclusiveAmount: 0,
+				alreadyClaimedTaxAmount: 0,
+			}],
+			monetarySummary: {
+				payableRoundingAmount: 0,
+				paidDepositsAmount: 0,
+			},
+		});
+
+		const fields = serialize(model).split("\t");
+
+		expect(fields.slice(7, 9)).toEqual(["", ""]);
+		expect(fields[35]).toBe("");
+		expect(fields.slice(37, 44)).toEqual(["0", "0", "0", "", "", "", ""]);
+	});
+
 	test("paymentMeans serializes as empty when zero", () => {
 		const model = buildInvoiceDataModel({
 			paymentMeans: 0,

@@ -311,14 +311,14 @@ describe("decode amount", () => {
 		expect(decoded.payments[0].amount).toBeUndefined();
 	});
 
-	test("decodes a zero amount as zero", () => {
+	test("decodes a zero amount as missing, as Go writes it", () => {
 		const data = buildDataModel({
 			payments: [buildPaymentOrder({ amount: 0 })],
 		});
 
 		const decoded = decode(encode(data));
 
-		expect(decoded.payments[0].amount).toBe(0);
+		expect(decoded.payments[0].amount).toBeUndefined();
 	});
 });
 

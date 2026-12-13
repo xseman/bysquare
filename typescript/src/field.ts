@@ -41,16 +41,27 @@ const MAX_DECIMALS = 8;
 const MAX_AMOUNT_LENGTH = 15;
 
 /**
- * Print a number field rounded to MAX_DECIMALS and without the trailing
- * zeros, so a float artifact such as 0.1 + 0.2 does not reach the payload.
- * The field is an xs:decimal, so a small value such as 0.0000001 is written
- * out in full and never as 1e-7.
+ * Print an optional number field, nothing for zero. Go keeps these fields as
+ * float64, which cannot tell zero from a missing value, so both
+ * implementations write zero as a missing field.
+ *
+ * @see 3.8.
  */
 export function formatDecimal(value: number | undefined): string | undefined {
-	if (value === undefined) {
+	if (value === undefined || value === 0) {
 		return undefined;
 	}
 
+	return formatDecimalRequired(value);
+}
+
+/**
+ * Print a number field that is always present, zero included, rounded to
+ * MAX_DECIMALS and without the trailing zeros, so a float artifact such as
+ * 0.1 + 0.2 does not reach the payload. The field is an xs:decimal, so a
+ * small value such as 0.0000001 is written out in full and never as 1e-7.
+ */
+export function formatDecimalRequired(value: number): string {
 	const fixed = value.toFixed(MAX_DECIMALS);
 
 	// The shortest form of the rounded value: toFixed alone prints the noise
@@ -76,7 +87,7 @@ export function isValidAmount(amount: number): boolean {
 	}
 
 	// toFixed switches to an exponent from 1e21 on, which xs:decimal has not.
-	const printed = formatDecimal(amount)!;
+	const printed = formatDecimalRequired(amount);
 
 	return !printed.includes("e") && printed.length <= MAX_AMOUNT_LENGTH;
 }

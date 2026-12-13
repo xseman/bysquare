@@ -1,6 +1,7 @@
 import * as base32hex from "../base32hex.js";
 import {
 	formatDecimal,
+	formatDecimalRequired,
 	sanitize,
 } from "../field.js";
 import {
@@ -113,9 +114,9 @@ export function serialize(data: DataModel): string {
 	// Tax category summaries
 	s.push(data.taxCategorySummaries.length.toString());
 	for (const tcs of data.taxCategorySummaries) {
-		s.push(formatDecimal(tcs.classifiedTaxCategory));
-		s.push(formatDecimal(tcs.taxExclusiveAmount));
-		s.push(formatDecimal(tcs.taxAmount));
+		s.push(formatDecimalRequired(tcs.classifiedTaxCategory));
+		s.push(formatDecimalRequired(tcs.taxExclusiveAmount));
+		s.push(formatDecimalRequired(tcs.taxAmount));
 		s.push(formatDecimal(tcs.alreadyClaimedTaxExclusiveAmount));
 		s.push(formatDecimal(tcs.alreadyClaimedTaxAmount));
 	}

@@ -27,5 +27,4 @@ fi
 echo "Running C# FFI example..."
 echo "============================"
 export LD_LIBRARY_PATH=../../../go/bin:$LD_LIBRARY_PATH
-export DYLD_LIBRARY_PATH=../../../go/bin:$DYLD_LIBRARY_PATH
 dotnet run

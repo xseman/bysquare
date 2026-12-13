@@ -27,5 +27,4 @@ javac Example.java
 
 echo "Running Java FFI example..."
 export LD_LIBRARY_PATH=../../../go/bin:$LD_LIBRARY_PATH
-export DYLD_LIBRARY_PATH=../../../go/bin:$DYLD_LIBRARY_PATH
 java --enable-native-access=ALL-UNNAMED -Djava.library.path=../../../go/bin Example

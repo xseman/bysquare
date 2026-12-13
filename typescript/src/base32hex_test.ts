@@ -163,7 +163,12 @@ describe("base32hex decoding", () => {
 		expect(() => decode(invalidInput, true)).toThrow("Invalid base32hex string");
 	});
 
-	test.each(["CO=", "CPNMU=", "CPNMUOJ1=", "========", "CPNMUOJ1========"])(
+	test.each(["=", "========", "CO=CO", "ß"])("rejects invalid input %p in strict and loose modes", (invalidInput) => {
+		expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");
+		expect(() => decode(invalidInput, true)).toThrow("Invalid base32hex string");
+	});
+
+	test.each(["CO=", "CPNMU=", "CPNMUOJ1=", "CPNMUOJ1========"])(
 		"rejects invalid padding %p in strict mode",
 		(invalidInput) => {
 			expect(() => decode(invalidInput)).toThrow("Invalid base32hex string");

@@ -140,6 +140,21 @@ func TestDecodeBase32Hex(t *testing.T) {
 			expected: []byte{102, 111, 111, 98, 97, 114},
 			hasError: false,
 		},
+		{
+			name:     "partial padding in strict mode",
+			input:    "CO=",
+			hasError: true,
+		},
+		{
+			name:     "extra padding in strict mode",
+			input:    "CPNMUOJ1=",
+			hasError: true,
+		},
+		{
+			name:     "full padding block in strict mode",
+			input:    "CPNMUOJ1========",
+			hasError: true,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -288,6 +303,18 @@ func TestDecodeBase32HexInvalidInput(t *testing.T) {
 		{
 			name:  "padding character in middle",
 			input: "CO=CO",
+		},
+		{
+			name:  "single padding character",
+			input: "=",
+		},
+		{
+			name:  "only padding characters",
+			input: "========",
+		},
+		{
+			name:  "non-ASCII case-folding letter",
+			input: "ß",
 		},
 	}
 

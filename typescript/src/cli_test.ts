@@ -223,10 +223,12 @@ test("invoice encode, decode, and auto-detect round trip", async () => {
 	expect(encodeResult.stdout).toMatch(BASE32HEX_PATTERN);
 
 	const decodeResult = await runCli(["invoice", "decode", encodeResult.stdout]);
+
 	expect(decodeResult.exitCode).toBe(0);
 	expect(JSON.parse(decodeResult.stdout).invoiceId).toBe("FV2024001");
 
 	const autoResult = await runCli(["decode", encodeResult.stdout]);
+
 	expect(autoResult.exitCode).toBe(0);
 	expect(JSON.parse(autoResult.stdout).invoiceId).toBe("FV2024001");
 });

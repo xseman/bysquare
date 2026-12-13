@@ -18,6 +18,16 @@ func EncodeBase32Hex(input []byte, addPadding bool) string {
 	return enc.EncodeToString(input)
 }
 
+func toUpperASCII(s string) string {
+	return strings.Map(func(r rune) rune {
+		if 'a' <= r && r <= 'z' {
+			return r - 'a' + 'A'
+		}
+
+		return r
+	}, s)
+}
+
 // DecodeBase32Hex decodes Base32Hex string to bytes using RFC 4648 extended hex alphabet.
 //
 // Uses the standard library encoding/base32.HexEncoding with preprocessing for loose mode.
@@ -31,10 +41,13 @@ func DecodeBase32Hex(input string, loose bool) ([]byte, error) {
 		return nil, ErrInvalidBase32Hex
 	}
 
-	// Loose mode: normalize to uppercase and strip trailing padding so unpadded
-	// or partially padded strings decode cleanly.
+	// Loose mode: normalize ASCII letters to uppercase and strip trailing
+	// padding so unpadded or partially padded strings decode cleanly.
 	if loose {
-		input = strings.TrimRight(strings.ToUpper(input), "=")
+		input = strings.TrimRight(toUpperASCII(input), "=")
+		if input == "" {
+			return nil, ErrInvalidBase32Hex
+		}
 	}
 
 	// Determine encoder based on padding presence

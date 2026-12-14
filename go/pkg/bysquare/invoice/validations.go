@@ -144,14 +144,14 @@ func ValidateDataModel(model DataModel) error {
 		}
 	}
 
-	if hasCurrRate && model.CurrRate < 0 {
+	if model.CurrRate < 0 {
 		return &bysquare.ValidationError{
 			Message: errorMessages.PositiveNumber,
 			Path:    "currRate",
 		}
 	}
 
-	if hasRefRate && model.ReferenceCurrRate < 0 {
+	if model.ReferenceCurrRate < 0 {
 		return &bysquare.ValidationError{
 			Message: errorMessages.PositiveNumber,
 			Path:    "referenceCurrRate",

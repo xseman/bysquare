@@ -127,7 +127,7 @@ func serialize(data DataModel) string {
 		push("")
 	}
 
-	return strings.Join(fields, "\t")
+	return strings.Join(fields, "	")
 }
 
 // EncodeOptions configures [Encode].

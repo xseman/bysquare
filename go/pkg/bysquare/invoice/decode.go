@@ -14,7 +14,7 @@ import (
 //
 // Field order follows the specification (40 + N*5 fields).
 func deserialize(tabString string, documentType InvoiceDocumentType) DataModel {
-	data := strings.Split(tabString, "\t")
+	data := strings.Split(tabString, "	")
 	i := 0
 
 	next := func() string {

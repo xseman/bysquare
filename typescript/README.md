@@ -170,7 +170,25 @@ const qrstring = encode({
 		},
 	],
 });
+
+// Payment Order with a Standing Order extension
+const qrstring = encode({
+	payments: [
+		{
+			type: 3, // PaymentOrder | StandingOrder
+			amount: 100.0,
+			currencyCode: CurrencyCode.EUR, // "EUR"
+			periodicity: Periodicity.Monthly, // "m"
+			beneficiary: { name: "John Doe" },
+			bankAccounts: [{ iban: "SK9611000000002918599669" }],
+		},
+	],
+});
 ```
+
+Payment options combine as bit flags (section 2.1 of the specification). The
+`type` of a combined payment is a number literal, because TypeScript types
+`PaymentOptions.PaymentOrder | PaymentOptions.StandingOrder` as `number`.
 
 ##### Standing Order with Multiple Months
 
@@ -435,6 +453,7 @@ console.log(invoice.supplierParty.partyName);
 - `localCurrencyCode` must be a 3-letter uppercase code (ISO 4217)
 - Foreign currency fields (`foreignCurrencyCode`, `currRate`, `referenceCurrRate`)
   must all be present or all absent, and a zero rate counts as absent
+- `currRate` and `referenceCurrRate` must not be negative
 - Supplier party requires `partyName` and postal address with `streetName`,
   `cityName`, `postalZone`, and `country`
 - Customer party requires `partyName`

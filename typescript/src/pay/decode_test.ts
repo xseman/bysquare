@@ -47,6 +47,10 @@ import {
 	TEST_IBANS,
 	VALID_PAYMENT_ORDER,
 } from "./testdata/index.js";
+import {
+	DirectDebitScheme,
+	DirectDebitType,
+} from "./types.js";
 
 describe("decode basic functionality", () => {
 	test("decodes valid payment order", () => {
@@ -437,8 +441,8 @@ describe("decode field consumption alignment", () => {
 				currencyCode: "EUR",
 				bankAccounts: [{ iban: TEST_IBANS.SK_VALID }],
 				beneficiary: { name: "Test" },
-				directDebitScheme: 1,
-				directDebitType: 1,
+				directDebitScheme: DirectDebitScheme.Sepa,
+				directDebitType: DirectDebitType.Recurrent,
 				mandateId: "MANDATE-1",
 				creditorId: "CRED-1",
 				maxAmount: 100,
@@ -450,8 +454,8 @@ describe("decode field consumption alignment", () => {
 
 		expect(decoded.payments[0]).toMatchObject({
 			type: 5,
-			directDebitScheme: 1,
-			directDebitType: 1,
+			directDebitScheme: DirectDebitScheme.Sepa,
+			directDebitType: DirectDebitType.Recurrent,
 			mandateId: "MANDATE-1",
 			creditorId: "CRED-1",
 			maxAmount: 100,

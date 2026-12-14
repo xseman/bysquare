@@ -143,7 +143,7 @@ describe("buildBysquareHeader", () => {
 	test.each(invalidHeaderTestCases)("throws for $name", ({ input, error }) => {
 		expect(() => {
 			buildBysquareHeader(input as [number, number, number, number]);
-		}).toThrow(EncodeError);
+		}).toThrow(new EncodeError(error));
 	});
 });
 

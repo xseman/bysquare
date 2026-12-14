@@ -83,6 +83,12 @@ describe("base32hex encoding", () => {
 		const output = encode(input, withPadding);
 		expect(output).toBe(expectedEncoded);
 	});
+
+	test("masks out-of-range byte values to 8 bits", () => {
+		const output = encode([0x00, -1], false);
+
+		expect(output).toBe(encode(new Uint8Array([0x00, 0xFF]), false));
+	});
 });
 
 const base32hexDecodeTestCases = [

@@ -159,7 +159,7 @@ export function buildBysquareHeader(
  */
 export function decodeHeader(header: Uint8Array): Header {
 	const bytes = (header[0] << 8) | header[1];
-	const bysquareType = bytes >> 12;
+	const bysquareType = (bytes >>> 12) & 0b0000_1111;
 	const version = (bytes >> 8) & 0b0000_1111;
 	const documentType = (bytes >> 4) & 0b0000_1111;
 	const reserved = bytes & 0b0000_1111;

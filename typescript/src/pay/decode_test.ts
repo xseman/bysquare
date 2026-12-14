@@ -19,10 +19,14 @@ import { decompress } from "lzma1";
 import * as base32hex from "../base32hex.js";
 import { crc32 } from "../crc32.js";
 import {
+	addChecksum,
+	buildBysquareHeader,
+	buildPayloadLength,
 	DecodeError,
 	DecodeErrorMessage,
 } from "../header.js";
 import { FORSYS_INVOICE_ENCODED } from "../invoice/testdata/invoices.js";
+import * as lzma from "../lzma.js";
 import {
 	decode,
 	deserialize,
@@ -141,12 +145,33 @@ describe("decode error cases", () => {
 		expect(() => decode(FORSYS_INVOICE_ENCODED)).toThrow("Expected bysquareType 0 (PAY), got 1");
 	});
 
-	test("throws UnsupportedVersion for version > 1.1.0", () => {
-		expect(() => {
-			const fakeHeader = new Uint8Array([0x08, 0x00]);
-			const encoded = base32hex.encode(fakeHeader, false);
-			decode(encoded);
-		}).toThrow();
+	test("throws UnsupportedVersion for version > 1.2.0", () => {
+		const fakeHeader = new Uint8Array([0x03, 0x00, 0x00, 0x00]);
+		const encoded = base32hex.encode(fakeHeader, false);
+
+		expect(() => decode(encoded)).toThrow(DecodeErrorMessage.UnsupportedVersion);
+	});
+
+	test("throws DecodeError on CRC32 checksum mismatch", () => {
+		const badPayload = addChecksum("random-id\t0");
+		badPayload[0] ^= 0xFF;
+		const compressed = lzma.compress(badPayload);
+		const header = buildBysquareHeader([0x00, 0x02, 0x00, 0x00]);
+		const length = buildPayloadLength(badPayload.byteLength);
+		const raw = new Uint8Array([...header, ...length, ...compressed]);
+
+		expect(() => decode(base32hex.encode(raw, false))).toThrow("CRC32 checksum mismatch");
+	});
+
+	test("round-trips a payload starting with a UTF-8 BOM", () => {
+		const data = buildDataModel({
+			invoiceId: "\uFEFFINV-BOM",
+			payments: [buildPaymentOrder()],
+		});
+
+		const decoded = decode(encode(data));
+
+		expect(decoded.invoiceId).toBe("\uFEFFINV-BOM");
 	});
 
 	test("throws DecodeError when the payload length header is zero", () => {

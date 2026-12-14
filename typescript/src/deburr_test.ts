@@ -11,7 +11,10 @@ import {
 	test,
 } from "bun:test";
 
-import { deburr } from "./deburr.js";
+import {
+	deburr,
+	deburrLetter,
+} from "./deburr.js";
 
 describe("deburr", () => {
 	/**
@@ -69,5 +72,9 @@ describe("deburr", () => {
 	test.each(deburrTestCases)("$name", ({ input, expected }) => {
 		const result = deburr(input);
 		expect(result).toBe(expected);
+	});
+
+	test.each(["toString", "constructor", "__proto__"])("ignores Object.prototype key %p in deburrLetter", (key) => {
+		expect(deburrLetter(key)).toBeUndefined();
 	});
 });

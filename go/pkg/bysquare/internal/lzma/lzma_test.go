@@ -28,3 +28,35 @@ func TestDecompressGarbage(t *testing.T) {
 		t.Error("expected an error for garbage input")
 	}
 }
+
+func TestDecompressInvalidUncompressedSize(t *testing.T) {
+	for _, size := range []int{-1, maxDecompressedSize + 1} {
+		if _, err := Decompress([]byte{}, size); err == nil {
+			t.Errorf("Decompress(..., %d) succeeded, want error", size)
+		}
+	}
+}
+
+func TestDecompressSmallDictAllocation(t *testing.T) {
+	payload := []byte("random-id\t1\t1\t100\tEUR")
+
+	compressed, err := Compress(payload)
+	if err != nil {
+		t.Fatalf("Compress(): %v", err)
+	}
+
+	result := testing.Benchmark(func(b *testing.B) {
+		b.Helper()
+
+		for b.Loop() {
+			if _, err := Decompress(compressed, len(payload)); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+
+	// Previously allocated the 8 MiB default dictionary on every decode.
+	if result.AllocedBytesPerOp() > 256*1024 {
+		t.Errorf("Decompress allocated %d B/op, want <= 256 KiB", result.AllocedBytesPerOp())
+	}
+}

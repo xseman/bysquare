@@ -511,11 +511,22 @@ export type DirectDebit = SimplePayment & {
 };
 
 /**
+ * Combined payment options (e.g. PaymentOrder | StandingOrder = 3).
+ *
+ * @see 2.1.
+ * @see Appendix A, Table 11
+ */
+export type CombinedPayment =
+	| (Omit<StandingOrder, "type"> & { type: 3; })
+	| (Omit<DirectDebit, "type"> & { type: 5; })
+	| (Omit<StandingOrder, "type"> & Omit<DirectDebit, "type"> & { type: 6 | 7; });
+
+/**
  * Data for a single payment order.
  *
  * @see 4.
  */
-export type Payment = PaymentOrder | StandingOrder | DirectDebit;
+export type Payment = PaymentOrder | StandingOrder | DirectDebit | CombinedPayment;
 
 /**
  * PAY by square data model.

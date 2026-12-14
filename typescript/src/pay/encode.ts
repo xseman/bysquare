@@ -14,13 +14,28 @@ import * as lzma from "../lzma.js";
 import { Version } from "../types.js";
 import {
 	DataModel,
+	type DirectDebit,
 	DirectDebitScheme,
 	DirectDebitType,
 	Month,
+	type Payment,
 	PaymentOptions,
 	Periodicity,
+	type StandingOrder,
 } from "./types.js";
 import { validateDataModel } from "./validations.js";
+
+function hasStandingOrder(
+	payment: Payment,
+): payment is Extract<Payment, { periodicity: StandingOrder["periodicity"]; }> {
+	return (payment.type & PaymentOptions.StandingOrder) !== 0;
+}
+
+function hasDirectDebit(
+	payment: Payment,
+): payment is Extract<Payment, { directDebitScheme?: DirectDebit["directDebitScheme"]; }> {
+	return (payment.type & PaymentOptions.DirectDebit) !== 0;
+}
 
 function resolveEnumNumber<T extends Record<string, number>>(
 	map: T,
@@ -122,7 +137,7 @@ export function serialize(data: DataModel): string {
 		}
 
 		// Standing order extension
-		if (p.type === PaymentOptions.StandingOrder) {
+		if (hasStandingOrder(p)) {
 			s.push("1");
 			s.push(p.day ? p.day.toString() : undefined);
 			s.push(p.month ? resolveEnumNumber(Month, p.month) : undefined);
@@ -133,7 +148,7 @@ export function serialize(data: DataModel): string {
 		}
 
 		// Direct debit extension
-		if (p.type === PaymentOptions.DirectDebit) {
+		if (hasDirectDebit(p)) {
 			s.push("1");
 
 			// The scheme and the type are required in a direct debit, and Go

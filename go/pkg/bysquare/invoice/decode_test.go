@@ -262,3 +262,17 @@ func TestDeserializeZeroInvoiceLines(t *testing.T) {
 		t.Errorf("NumberOfInvoiceLines = %v, want 0", decoded.NumberOfInvoiceLines)
 	}
 }
+
+func TestDeserializeSingleInvoiceLineZeroQuantity(t *testing.T) {
+	payload := strings.Repeat("\t", 35) + "0"
+
+	decoded := deserialize(payload, InvoiceDocumentTypeInvoice)
+
+	if decoded.SingleInvoiceLine == nil {
+		t.Fatal("SingleInvoiceLine = nil, want non-nil for explicit zero quantity")
+	}
+
+	if decoded.SingleInvoiceLine.InvoicedQuantity != 0 {
+		t.Errorf("InvoicedQuantity = %v, want 0", decoded.SingleInvoiceLine.InvoicedQuantity)
+	}
+}

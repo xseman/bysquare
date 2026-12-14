@@ -10,8 +10,10 @@ import { Version } from "../types.js";
 import {
 	BankAccount,
 	DataModel,
+	type DirectDebit,
 	type Payment,
 	PaymentOptions,
+	type StandingOrder,
 } from "./types.js";
 
 const ErrorMessages = {
@@ -22,6 +24,18 @@ const ErrorMessages = {
 	Amount: "Invalid amount. Make sure it is not negative and has at most 15 characters.",
 	BeneficiaryName: "Beneficiary name is required.",
 } as const;
+
+function hasStandingOrder(
+	payment: Payment,
+): payment is Extract<Payment, { periodicity: StandingOrder["periodicity"]; }> {
+	return (payment.type & PaymentOptions.StandingOrder) !== 0;
+}
+
+function hasDirectDebit(
+	payment: Payment,
+): payment is Extract<Payment, { directDebitScheme?: DirectDebit["directDebitScheme"]; }> {
+	return (payment.type & PaymentOptions.DirectDebit) !== 0;
+}
 
 /**
  * validates bankAccount fields:
@@ -64,7 +78,7 @@ export function validateSimplePayment(
 	}
 
 	if (
-		simplePayment.type === PaymentOptions.DirectDebit
+		hasDirectDebit(simplePayment)
 		&& simplePayment.maxAmount !== undefined
 		&& !isValidAmount(simplePayment.maxAmount)
 	) {
@@ -89,7 +103,7 @@ export function validateSimplePayment(
 	}
 
 	if (
-		simplePayment.type === PaymentOptions.StandingOrder
+		hasStandingOrder(simplePayment)
 		&& simplePayment.lastDate
 		&& !isValidDate(simplePayment.lastDate)
 	) {
@@ -100,7 +114,7 @@ export function validateSimplePayment(
 	}
 
 	if (
-		simplePayment.type === PaymentOptions.DirectDebit
+		hasDirectDebit(simplePayment)
 		&& simplePayment.validTillDate
 		&& !isValidDate(simplePayment.validTillDate)
 	) {

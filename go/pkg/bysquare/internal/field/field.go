@@ -151,6 +151,12 @@ func IsValidIBAN(iban string) bool {
 		return false
 	}
 
+	// ISO 13616 MOD 97-10 check digits are 98 - (n mod 97), strictly 02..98.
+	checkDigits := electronic[2:4]
+	if checkDigits < "02" || checkDigits > "98" {
+		return false
+	}
+
 	// MOD-97 validation over electronic[4:] followed by electronic[:4]
 	// without allocating.
 	remainder := 0

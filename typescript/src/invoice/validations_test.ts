@@ -200,6 +200,24 @@ describe("validateDataModel", () => {
 			expect(() => validateDataModel(model)).not.toThrow();
 		});
 
+		test("rejects null singleInvoiceLine when numberOfInvoiceLines is missing", () => {
+			const model = buildInvoiceDataModel({
+				numberOfInvoiceLines: undefined,
+				singleInvoiceLine: null as unknown as undefined,
+			});
+
+			expect(() => validateDataModel(model)).toThrow(ValidationError);
+		});
+
+		test("accepts null singleInvoiceLine when numberOfInvoiceLines is set", () => {
+			const model = buildInvoiceDataModel({
+				numberOfInvoiceLines: 3,
+				singleInvoiceLine: null as unknown as undefined,
+			});
+
+			expect(() => validateDataModel(model)).not.toThrow();
+		});
+
 		test.each([-1, 1.5, NaN, Infinity])("rejects numberOfInvoiceLines %p", (value) => {
 			const model = buildInvoiceDataModel({
 				numberOfInvoiceLines: value,
@@ -490,7 +508,27 @@ describe("validateDataModel", () => {
 			expect(() => validateDataModel(deposits)).toThrow(ValidationError);
 		});
 
-		test.each([-1, 1.5, NaN, Infinity])("rejects invalid paymentMeans %p", (value) => {
+		test("rejects negative currRate and referenceCurrRate", () => {
+			const negativeRate = buildInvoiceDataModel({
+				foreignCurrencyCode: "USD",
+				currRate: -1.08,
+				referenceCurrRate: 1,
+			});
+			const negativeRef = buildInvoiceDataModel({
+				foreignCurrencyCode: "USD",
+				currRate: 1.08,
+				referenceCurrRate: -1,
+			});
+
+			expect(() => validateDataModel(negativeRate)).toThrow(
+				expect.objectContaining({ path: "currRate" }),
+			);
+			expect(() => validateDataModel(negativeRef)).toThrow(
+				expect.objectContaining({ path: "referenceCurrRate" }),
+			);
+		});
+
+		test.each([-1, 128, 257, 1.5, NaN, Infinity])("rejects invalid paymentMeans %p", (value) => {
 			const model = buildInvoiceDataModel({
 				paymentMeans: value,
 			});

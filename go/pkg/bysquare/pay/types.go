@@ -207,12 +207,14 @@ type SimplePayment struct {
 }
 
 // Payment is one payment of any type: the [SimplePayment] fields, the
-// standing order fields read when Type is [PaymentOptionsStandingOrder], and
-// the direct debit fields read when Type is [PaymentOptionsDirectDebit]. The
-// TypeScript implementation spells this as the union PaymentOrder |
-// StandingOrder | DirectDebit; the JSON is the same.
+// standing order fields read when Type has the [PaymentOptionsStandingOrder]
+// bit, and the direct debit fields read when Type has the
+// [PaymentOptionsDirectDebit] bit. The TypeScript implementation spells this
+// as the union PaymentOrder | StandingOrder | DirectDebit | CombinedPayment;
+// the JSON is the same.
 type Payment struct {
-	// Type is the kind of payment, one of the PaymentOptions values.
+	// Type is the kind of payment, the PaymentOptions values combined with
+	// bitwise OR.
 	//
 	// @see Table 15 field #3
 	Type PaymentOptions `json:"type"`

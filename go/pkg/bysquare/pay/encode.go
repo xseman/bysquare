@@ -42,7 +42,7 @@ func serialize(data DataModel) string {
 			s = append(s, field.FormatAccountCode(ba.IBAN), field.FormatAccountCode(ba.BIC))
 		}
 
-		if p.Type == PaymentOptionsStandingOrder {
+		if p.Type&PaymentOptionsStandingOrder != 0 {
 			s = append(s,
 				"1",
 				field.FormatInt(int(p.Day)),
@@ -54,7 +54,7 @@ func serialize(data DataModel) string {
 			s = append(s, "0")
 		}
 
-		if p.Type == PaymentOptionsDirectDebit {
+		if p.Type&PaymentOptionsDirectDebit != 0 {
 			s = append(s,
 				"1",
 				// Required in a direct debit, and zero is a named value,

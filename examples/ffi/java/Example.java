@@ -24,14 +24,6 @@ public class Example {
     // Invoice defaults: v1.0.0 + validate (no deburr)
     private static final int BYSQUARE_CONFIG_DEFAULT = -1;
 
-    private static String readAndFree(MemorySegment ptr, java.lang.invoke.MethodHandle freeFunc) throws Throwable {
-        try {
-            return ptr.reinterpret(Integer.MAX_VALUE).getString(0L);
-        } finally {
-            freeFunc.invoke(ptr);
-        }
-    }
-
     public static void main(String[] args) throws Throwable {
         boolean isWindows = System.getProperty("os.name", "").toLowerCase().contains("win");
         System.loadLibrary(isWindows ? "libbysquare" : "bysquare");
@@ -115,7 +107,8 @@ public class Example {
 
             // PAY: Default config (v1.2.0 + deburr + validate)
             var resultDefault = (MemorySegment) encodeFunc.invoke(payJsonPtr, BYSQUARE_CONFIG_DEFAULT);
-            var qrDefault = readAndFree(resultDefault, freeFunc);
+            var qrDefault = resultDefault.reinterpret(Integer.MAX_VALUE).getString(0L);
+            freeFunc.invoke(resultDefault);
             if (qrDefault.startsWith("ERROR:")) {
                 throw new RuntimeException("Encoding error: " + qrDefault.substring(6));
             }
@@ -124,7 +117,8 @@ public class Example {
             // PAY: Custom config - version 1.1.0 with deburr only
             int custom = BYSQUARE_DEBURR | BYSQUARE_VERSION_110;
             var resultCustom = (MemorySegment) encodeFunc.invoke(payJsonPtr, custom);
-            var qrCustom = readAndFree(resultCustom, freeFunc);
+            var qrCustom = resultCustom.reinterpret(Integer.MAX_VALUE).getString(0L);
+            freeFunc.invoke(resultCustom);
             if (qrCustom.startsWith("ERROR:")) {
                 throw new RuntimeException("Encoding error: " + qrCustom.substring(6));
             }
@@ -133,7 +127,8 @@ public class Example {
             // PAY: Decode
             var qrPtr = arena.allocateFrom(qrDefault);
             var decodeResult = (MemorySegment) decodeFunc.invoke(qrPtr);
-            var decodedJson = readAndFree(decodeResult, freeFunc);
+            var decodedJson = decodeResult.reinterpret(Integer.MAX_VALUE).getString(0L);
+            freeFunc.invoke(decodeResult);
             if (decodedJson.startsWith("ERROR:")) {
                 throw new RuntimeException("Decoding error: " + decodedJson.substring(6));
             }
@@ -142,7 +137,8 @@ public class Example {
             // Invoice: Encode with defaults (v1.0.0 + validate)
             var invoiceJsonPtr = arena.allocateFrom(invoiceJson);
             var invoiceResult = (MemorySegment) encodeInvoiceFunc.invoke(invoiceJsonPtr, BYSQUARE_CONFIG_DEFAULT);
-            var qrInvoice = readAndFree(invoiceResult, freeFunc);
+            var qrInvoice = invoiceResult.reinterpret(Integer.MAX_VALUE).getString(0L);
+            freeFunc.invoke(invoiceResult);
             if (qrInvoice.startsWith("ERROR:")) {
                 throw new RuntimeException("Invoice encoding error: " + qrInvoice.substring(6));
             }
@@ -151,7 +147,8 @@ public class Example {
             // Invoice: Decode
             var qrInvoicePtr = arena.allocateFrom(qrInvoice);
             var invoiceDecodeResult = (MemorySegment) decodeInvoiceFunc.invoke(qrInvoicePtr);
-            var decodedInvoice = readAndFree(invoiceDecodeResult, freeFunc);
+            var decodedInvoice = invoiceDecodeResult.reinterpret(Integer.MAX_VALUE).getString(0L);
+            freeFunc.invoke(invoiceDecodeResult);
             if (decodedInvoice.startsWith("ERROR:")) {
                 throw new RuntimeException("Invoice decoding error: " + decodedInvoice.substring(6));
             }

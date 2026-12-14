@@ -102,19 +102,13 @@ void main() {
     final detectType = lib.lookupFunction<_DetectTypeNative, _DetectTypeFunc>('bysquare_detect_type');
     final bysquareFree = lib.lookupFunction<_FreeNative, _FreeFunc>('bysquare_free');
 
-    String readAndFree(Pointer<Char> resultPtr) {
-        try {
-            return resultPtr.cast<Utf8>().toDartString();
-        } finally {
-            bysquareFree(resultPtr);
-        }
-    }
-
     // Encode a PAY by Square payment and return the QR string.
     String encode(String json, int config) {
         final jsonPtr = json.toNativeUtf8().cast<Char>();
         try {
-            final result = readAndFree(payEncode(jsonPtr, config));
+            final resultPtr = payEncode(jsonPtr, config);
+            final result = resultPtr.cast<Utf8>().toDartString();
+            bysquareFree(resultPtr);
             if (result.startsWith('ERROR:')) {
                 throw Exception('Encoding error: ${result.substring(6)}');
             }
@@ -128,7 +122,9 @@ void main() {
     String decode(String qr) {
         final qrPtr = qr.toNativeUtf8().cast<Char>();
         try {
-            final result = readAndFree(payDecode(qrPtr));
+            final resultPtr = payDecode(qrPtr);
+            final result = resultPtr.cast<Utf8>().toDartString();
+            bysquareFree(resultPtr);
             if (result.startsWith('ERROR:')) {
                 throw Exception('Decoding error: ${result.substring(6)}');
             }
@@ -142,7 +138,9 @@ void main() {
     String encodeInvoice(String json, int config) {
         final jsonPtr = json.toNativeUtf8().cast<Char>();
         try {
-            final result = readAndFree(invoiceEncode(jsonPtr, config));
+            final resultPtr = invoiceEncode(jsonPtr, config);
+            final result = resultPtr.cast<Utf8>().toDartString();
+            bysquareFree(resultPtr);
             if (result.startsWith('ERROR:')) {
                 throw Exception('Invoice encoding error: ${result.substring(6)}');
             }
@@ -156,7 +154,9 @@ void main() {
     String decodeInvoice(String qr) {
         final qrPtr = qr.toNativeUtf8().cast<Char>();
         try {
-            final result = readAndFree(invoiceDecode(qrPtr));
+            final resultPtr = invoiceDecode(qrPtr);
+            final result = resultPtr.cast<Utf8>().toDartString();
+            bysquareFree(resultPtr);
             if (result.startsWith('ERROR:')) {
                 throw Exception('Invoice decoding error: ${result.substring(6)}');
             }

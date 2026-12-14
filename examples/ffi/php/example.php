@@ -69,11 +69,8 @@ $invoiceJson = json_encode($invoiceData);
 // Helper function for PAY encode + error handling
 $encodePay = function($config) use ($ffi, $payJson) {
     $result = $ffi->bysquare_pay_encode($payJson, $config);
-    try {
-        $qr = FFI::string($result);
-    } finally {
-        $ffi->bysquare_free($result);
-    }
+    $qr = FFI::string($result);
+    $ffi->bysquare_free($result);
     if (str_starts_with($qr, 'ERROR:')) {
         die("PAY encoding error: " . substr($qr, 6) . "\n");
     }
@@ -83,11 +80,8 @@ $encodePay = function($config) use ($ffi, $payJson) {
 // Helper function for invoice encode + error handling
 $encodeInvoice = function($config) use ($ffi, $invoiceJson) {
     $result = $ffi->bysquare_invoice_encode($invoiceJson, $config);
-    try {
-        $qr = FFI::string($result);
-    } finally {
-        $ffi->bysquare_free($result);
-    }
+    $qr = FFI::string($result);
+    $ffi->bysquare_free($result);
     if (str_starts_with($qr, 'ERROR:')) {
         die("Invoice encoding error: " . substr($qr, 6) . "\n");
     }
@@ -104,11 +98,8 @@ echo "PAY custom config:  {$qrCustom}\n";
 
 // PAY: Decode
 $result = $ffi->bysquare_pay_decode($qrDefault);
-try {
-    $decodedJson = FFI::string($result);
-} finally {
-    $ffi->bysquare_free($result);
-}
+$decodedJson = FFI::string($result);
+$ffi->bysquare_free($result);
 
 if (str_starts_with($decodedJson, 'ERROR:')) {
     die("PAY decoding error: " . substr($decodedJson, 6) . "\n");
@@ -122,11 +113,8 @@ echo "Invoice: {$qrInvoice}\n";
 
 // Invoice: Decode
 $result = $ffi->bysquare_invoice_decode($qrInvoice);
-try {
-    $decodedInvoice = FFI::string($result);
-} finally {
-    $ffi->bysquare_free($result);
-}
+$decodedInvoice = FFI::string($result);
+$ffi->bysquare_free($result);
 
 if (str_starts_with($decodedInvoice, 'ERROR:')) {
     die("Invoice decoding error: " . substr($decodedInvoice, 6) . "\n");

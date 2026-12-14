@@ -64,8 +64,8 @@ var version = "dev"
 
 // Bitflags and configuration constants.
 const (
-	FlagDeburr   = 0b00000000_00000000_00000000_00000001 // Bit 0: Enable diacritics removal
-	FlagValidate = 0b00000000_00000000_00000000_00000010 // Bit 1: Enable input validation
+	FlagDeburr   = C.BYSQUARE_DEBURR                     // Bit 0: Enable diacritics removal
+	FlagValidate = C.BYSQUARE_VALIDATE                   // Bit 1: Enable input validation
 	MaskVersion  = 0b11111111_00000000_00000000_00000000 // Bits 24-31: Version field (uint8, 0-255)
 
 	// VersionShift is the bit position where version starts (high byte).
@@ -155,16 +155,11 @@ func invoiceDecode(input string) string {
 
 func detectType(input string) int {
 	rawBytes, err := bysquare.DecodeBase32Hex(input, true)
-	if err != nil || len(rawBytes) < 4 {
+	if err != nil || len(rawBytes) < 2 {
 		return -1
 	}
 
-	header := bysquare.DecodeHeader(rawBytes)
-	if header.Version > uint8(bysquare.Version120) {
-		return -1
-	}
-
-	switch header.BysquareType {
+	switch bysquare.DecodeHeader(rawBytes).BysquareType {
 	case 0x00:
 		return 0
 	case 0x01:
@@ -261,13 +256,7 @@ func bysquare_free(ptr *C.char) {
 }
 
 //export bysquare_version
-func bysquare_version() (ret *C.char) {
-	defer func() {
-		if r := recover(); r != nil {
-			ret = C.CString(fmt.Sprintf("ERROR:panic: %v", r))
-		}
-	}()
-
+func bysquare_version() *C.char {
 	return C.CString(version)
 }
 

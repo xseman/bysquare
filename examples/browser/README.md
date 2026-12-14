@@ -28,9 +28,9 @@ Then open the example you want, e.g. `http://localhost:8000/native-example.html`
 
 ## Features
 
-These examples demonstrate:
+All examples demonstrate:
 
-- Encoding payment data to QR codes (and decoding QR codes from PDFs in `pdf-extraction.html`)
+- Encoding payment data to QR codes
 - Real-time QR code generation
 - Interactive forms
 - No build step required (uses ESM CDN)
@@ -50,4 +50,4 @@ import {
 ## Related Documentation
 
 - [TypeScript Library](../../typescript/README.md) - Full API documentation
-- [Node.js Examples](../nodejs/server/) - Server-side usage
+- [Node.js Examples](../nodejs/) - Server-side usage

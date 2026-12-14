@@ -78,10 +78,8 @@ invoice_json_bytes = json.dumps(invoice_data).encode('utf-8')
 # Helper function for encode + error handling
 def encode(json_bytes: bytes, config: int) -> str:
     result_ptr = lib.bysquare_pay_encode(json_bytes, config)
-    try:
-        qr = ctypes.string_at(result_ptr).decode('utf-8')
-    finally:
-        lib.bysquare_free(result_ptr)
+    qr = ctypes.string_at(result_ptr).decode('utf-8')
+    lib.bysquare_free(result_ptr)
     if qr.startswith("ERROR:"):
         print(f"Error: {qr[6:]}")
         sys.exit(1)
@@ -90,10 +88,8 @@ def encode(json_bytes: bytes, config: int) -> str:
 
 def encode_invoice(json_bytes: bytes, config: int) -> str:
     result_ptr = lib.bysquare_invoice_encode(json_bytes, config)
-    try:
-        qr = ctypes.string_at(result_ptr).decode('utf-8')
-    finally:
-        lib.bysquare_free(result_ptr)
+    qr = ctypes.string_at(result_ptr).decode('utf-8')
+    lib.bysquare_free(result_ptr)
     if qr.startswith("ERROR:"):
         print(f"Error: {qr[6:]}")
         sys.exit(1)
@@ -110,10 +106,8 @@ print(f"PAY custom config:  {qr_custom}")
 
 # PAY: Decode
 result_ptr = lib.bysquare_pay_decode(qr_default.encode('utf-8'))
-try:
-    decoded_json = ctypes.string_at(result_ptr).decode('utf-8')
-finally:
-    lib.bysquare_free(result_ptr)
+decoded_json = ctypes.string_at(result_ptr).decode('utf-8')
+lib.bysquare_free(result_ptr)
 
 if decoded_json.startswith("ERROR:"):
     print(f"Error: {decoded_json[6:]}")
@@ -127,10 +121,8 @@ print(f"Invoice: {qr_invoice}")
 
 # Invoice: Decode
 result_ptr = lib.bysquare_invoice_decode(qr_invoice.encode('utf-8'))
-try:
-    decoded_invoice = ctypes.string_at(result_ptr).decode('utf-8')
-finally:
-    lib.bysquare_free(result_ptr)
+decoded_invoice = ctypes.string_at(result_ptr).decode('utf-8')
+lib.bysquare_free(result_ptr)
 
 if decoded_invoice.startswith("ERROR:"):
     print(f"Error: {decoded_invoice[6:]}")

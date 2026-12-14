@@ -9,8 +9,7 @@ let libName = "libbysquare.dylib"
 #endif
 
 guard let lib = dlopen(libName, RTLD_NOW) else {
-    let message = dlerror().map { String(cString: $0) } ?? "unknown error"
-    fatalError("Failed to load library: \(message)")
+    fatalError("Failed to load library: \(String(cString: dlerror()))")
 }
 
 // Config bitflags
@@ -29,19 +28,12 @@ typealias DecodeFunc = @convention(c) (UnsafePointer<CChar>?) -> UnsafePointer<C
 typealias DetectTypeFunc = @convention(c) (UnsafePointer<CChar>?) -> Int32
 typealias FreeFunc = @convention(c) (UnsafeMutablePointer<CChar>?) -> Void
 
-func loadSymbol<T>(_ name: String, as type: T.Type) -> T {
-    guard let symbol = dlsym(lib, name) else {
-        fatalError("Failed to resolve symbol \(name)")
-    }
-    return unsafeBitCast(symbol, to: type)
-}
-
-let encode = loadSymbol("bysquare_pay_encode", as: EncodeFunc.self)
-let decode = loadSymbol("bysquare_pay_decode", as: DecodeFunc.self)
-let encodeInvoice = loadSymbol("bysquare_invoice_encode", as: EncodeFunc.self)
-let decodeInvoice = loadSymbol("bysquare_invoice_decode", as: DecodeFunc.self)
-let detectType = loadSymbol("bysquare_detect_type", as: DetectTypeFunc.self)
-let bysquareFree = loadSymbol("bysquare_free", as: FreeFunc.self)
+let encode = unsafeBitCast(dlsym(lib, "bysquare_pay_encode"), to: EncodeFunc.self)
+let decode = unsafeBitCast(dlsym(lib, "bysquare_pay_decode"), to: DecodeFunc.self)
+let encodeInvoice = unsafeBitCast(dlsym(lib, "bysquare_invoice_encode"), to: EncodeFunc.self)
+let decodeInvoice = unsafeBitCast(dlsym(lib, "bysquare_invoice_decode"), to: DecodeFunc.self)
+let detectType = unsafeBitCast(dlsym(lib, "bysquare_detect_type"), to: DetectTypeFunc.self)
+let free = unsafeBitCast(dlsym(lib, "bysquare_free"), to: FreeFunc.self)
 
 defer {
     dlclose(lib)
@@ -98,17 +90,11 @@ let invoiceJson = """
 }
 """
 
-func readAndFree(_ result: UnsafePointer<CChar>?) -> String {
-    guard let result = result else {
-        fatalError("Library returned NULL")
-    }
-    defer { bysquareFree(UnsafeMutablePointer(mutating: result)) }
-    return String(cString: result)
-}
-
 // Helper function for PAY encode + error handling
 func encodeQR(_ json: String, _ config: Int32) -> String {
-    let qr = readAndFree(encode(json, config))
+    let result = encode(json, config)
+    let qr = String(cString: result!)
+    free(UnsafeMutablePointer(mutating: result))
     if qr.hasPrefix("ERROR:") {
         fatalError("Encoding error: \(String(qr.dropFirst(6)))")
     }
@@ -117,7 +103,9 @@ func encodeQR(_ json: String, _ config: Int32) -> String {
 
 // Helper function for invoice encode + error handling
 func encodeInvoiceQR(_ json: String, _ config: Int32) -> String {
-    let qr = readAndFree(encodeInvoice(json, config))
+    let result = encodeInvoice(json, config)
+    let qr = String(cString: result!)
+    free(UnsafeMutablePointer(mutating: result))
     if qr.hasPrefix("ERROR:") {
         fatalError("Invoice encoding error: \(String(qr.dropFirst(6)))")
     }
@@ -133,7 +121,9 @@ let qrCustom = encodeQR(paymentJson, BYSQUARE_DEBURR | BYSQUARE_VERSION_110)
 print("PAY custom config:  \(qrCustom)")
 
 // PAY: Decode
-let decodedJson = readAndFree(decode(qrDefault))
+let decodeResult = decode(qrDefault)
+let decodedJson = String(cString: decodeResult!)
+free(UnsafeMutablePointer(mutating: decodeResult))
 if decodedJson.hasPrefix("ERROR:") {
     fatalError("Decoding error: \(String(decodedJson.dropFirst(6)))")
 }
@@ -144,7 +134,9 @@ let qrInvoice = encodeInvoiceQR(invoiceJson, BYSQUARE_CONFIG_DEFAULT)
 print("Invoice: \(qrInvoice)")
 
 // Invoice: Decode
-let decodedInvoice = readAndFree(decodeInvoice(qrInvoice))
+let invoiceDecodeResult = decodeInvoice(qrInvoice)
+let decodedInvoice = String(cString: invoiceDecodeResult!)
+free(UnsafeMutablePointer(mutating: invoiceDecodeResult))
 if decodedInvoice.hasPrefix("ERROR:") {
     fatalError("Invoice decoding error: \(String(decodedInvoice.dropFirst(6)))")
 }

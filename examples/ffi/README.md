@@ -75,10 +75,14 @@ This creates `libbysquare.so` (Linux), `libbysquare.dylib` (macOS), or `libbysqu
 
 ## C API
 
-The full C API reference (function signatures, configuration bitflags, error handling, memory management, and thread safety) lives next to the implementation in
+The full C API reference - function signatures, configuration bitflags, error
+handling, memory management and thread safety - lives next to the
+implementation in
 [`../../go/cmd/libbysquare/README.md`](../../go/cmd/libbysquare/README.md).
 
-In short: encode functions take a `config` bitflag argument (`-1` for defaults), string-returning functions allocate on the C heap and must be released with `bysquare_free()`, and failures come back as `"ERROR:<message>"`.
+In short: encode functions take a `config` bitflag argument (`-1` for
+defaults), every string-returning function returns a heap string that must be
+released with `bysquare_free()`, and failures come back as `"ERROR:<message>"`.
 
 ## Troubleshooting
 

@@ -131,7 +131,7 @@ Pass an integer config value to `bysquare_pay_encode()` and
 // Usage examples:
 char* qr1 = bysquare_pay_encode(json, BYSQUARE_CONFIG_DEFAULT);
 char* qr2 = bysquare_pay_encode(json, 0);   // v1.0.0, no flags
-char* qr3 = bysquare_pay_encode(json, BYSQUARE_DEBURR | BYSQUARE_VALIDATE | BYSQUARE_VERSION_110);
+char* qr3 = bysquare_pay_encode(json, BYSQUARE_DEBURR | BYSQUARE_VERSION_110);
 ```
 
 **Defaults when `config = -1`:**

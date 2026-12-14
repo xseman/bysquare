@@ -233,13 +233,6 @@ const qrstring2 = encode({
 > specification. Other formats, including ISO 8601 `YYYY-MM-DD`, are rejected
 > by validation.
 
-> [!NOTE]
-> **Banking app compatibility:** Some Slovak banking apps have defects with the
-> default v1.2.0 header (see the
-> [compatibility tracker](https://github.com/xseman/bysquare/issues/133)).
-> Passing `encode(model, { version: Version["1.0.0"] })` writes a v1.0.0 header
-> while keeping `beneficiary` fields, deburring, and validation enabled.
-
 </details>
 
 <details>

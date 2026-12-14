@@ -28,7 +28,7 @@
 	const app = document.getElementById("app");
 	app.innerHTML = `
 			<input type="file" accept="application/pdf" id="fileInput" />
-			<div id="result"></div>
+			<pre id="result"></pre>
 		`;
 
 	const fileInput = document.getElementById("fileInput");
@@ -64,13 +64,7 @@
 				if (qrCode) {
 					try {
 						const decoded = decode(qrCode.data);
-						const heading = document.createElement("h3");
-						heading.textContent = `Found QR code on page ${i}`;
-
-						const pre = document.createElement("pre");
-						pre.textContent = JSON.stringify(decoded, null, 2);
-
-						result.replaceChildren(heading, pre);
+						result.textContent = `Found QR code on page ${i}\n${JSON.stringify(decoded, null, 2)}`;
 						return;
 					} catch (decodeError) {
 						console.error("Decode error:", decodeError);

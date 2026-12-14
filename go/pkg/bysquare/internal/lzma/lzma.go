@@ -75,8 +75,9 @@ func Decompress(compressed []byte, uncompressedSize int) ([]byte, error) {
 
 	fullData := slices.Concat(header, compressed)
 
-	// Create LZMA reader
-	reader, err := lzma.NewReader(bytes.NewReader(fullData))
+	// The reader uses the larger of DictCap and the header's dictionary size;
+	// lzma.NewReader defaults DictCap to 8 MiB and allocates it on every call.
+	reader, err := lzma.ReaderConfig{DictCap: lzma.MinDictCap}.NewReader(bytes.NewReader(fullData))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create LZMA reader: %w", err)
 	}

@@ -1,5 +1,5 @@
 import * as base32hex from "../base32hex.js";
-import { crc32 } from "../crc32.js";
+import { crc32Bytes } from "../crc32.js";
 import {
 	decodeCount,
 	decodeNumber,
@@ -227,13 +227,13 @@ export function decode(qr: string): DataModel {
 	// Extract checksum and body
 	const checksumBytes = decompressed.slice(0, 4);
 	const decompressedBody = decompressed.slice(4);
-	const decoded = new TextDecoder("utf-8").decode(decompressedBody.buffer);
 
-	// Verify CRC32 checksum integrity
+	// Verify CRC32 checksum integrity on the raw bytes, as Go does: decoding
+	// first drops a leading BOM and replaces invalid UTF-8.
 	const storedChecksum = new DataView(checksumBytes.buffer, checksumBytes.byteOffset, 4)
 		.getUint32(0, true);
 
-	const computedChecksum = crc32(decoded);
+	const computedChecksum = crc32Bytes(decompressedBody);
 
 	if (storedChecksum !== computedChecksum) {
 		throw new DecodeError("CRC32 checksum mismatch", {
@@ -241,6 +241,9 @@ export function decode(qr: string): DataModel {
 			computed: computedChecksum,
 		});
 	}
+
+	// ignoreBOM keeps a leading U+FEFF in the first field, as Go does.
+	const decoded = new TextDecoder("utf-8", { ignoreBOM: true }).decode(decompressedBody);
 
 	return deserialize(decoded, headerData.documentType as InvoiceDocumentType);
 }

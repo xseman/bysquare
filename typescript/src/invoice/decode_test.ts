@@ -207,6 +207,20 @@ describe("decode", () => {
 		expect(() => decode("2000")).toThrow("LZMA decompression failed");
 	});
 
+	test("throws UnsupportedVersion for version > 1.2.0", () => {
+		const encoded = base32hex.encode(new Uint8Array([0x13, 0x00, 0x00, 0x00]), false);
+
+		expect(() => decode(encoded)).toThrow(DecodeErrorMessage.UnsupportedVersion);
+	});
+
+	test("round-trips an invoice starting with a UTF-8 BOM", () => {
+		const model = buildInvoiceDataModel({ invoiceId: "\uFEFFINV-BOM" });
+
+		const decoded = decode(encode(model));
+
+		expect(decoded.invoiceId).toBe("\uFEFFINV-BOM");
+	});
+
 	test("treats fractional tax count as zero", () => {
 		const payload = "\t".repeat(36) + "1.5";
 		const decoded = deserialize(payload, InvoiceDocumentType.Invoice);

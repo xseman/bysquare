@@ -15,7 +15,8 @@
 	],
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/xseman/bysquare.git"
+		"url": "git+https://github.com/xseman/bysquare.git",
+		"directory": "typescript"
 	},
 	"scripts": {
 		"prebuild": "tsc --build --clean",
@@ -36,6 +37,7 @@
 		"typescript": "~6.0.2"
 	},
 	"sideEffects": false,
+	"types": "./lib/index.d.ts",
 	"bin": "./lib/cli.js",
 	"exports": {
 		"./package.json": "./package.json",

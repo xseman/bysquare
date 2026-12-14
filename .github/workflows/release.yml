@@ -59,6 +59,8 @@ jobs:
             id-token: write
         steps:
             - uses: actions/checkout@v6
+              with:
+                  ref: ${{ needs.release-please.outputs.typescript_tag_name || inputs.typescript_tag }}
             - uses: oven-sh/setup-bun@v2
 
             # No registry-url on purpose, it writes an _authToken line into
@@ -113,10 +115,12 @@ jobs:
                       goarch: arm64
         steps:
             - uses: actions/checkout@v6
+              with:
+                  ref: ${{ needs.release-please.outputs.go_tag_name || inputs.go_tag }}
 
             - uses: actions/setup-go@v6
               with:
-                  go-version: "stable"
+                  go-version-file: go/go.mod
                   cache-dependency-path: go/go.sum
 
             - name: Install cross-compilation tools

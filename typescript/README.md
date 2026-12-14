@@ -492,6 +492,48 @@ console.log(encoded); // 577 (1 + 64 + 512)
 // January=1, July=64, October=512, sum=577
 ```
 
+## Errors
+
+`decode` throws `DecodeError` when the decompression, the header or the
+checksum of a QR string is wrong. `encode` throws `ValidationError` for an
+invalid model and `EncodeError` when the header cannot be built.
+`DecodeErrorMessage` and `EncodeErrorMessage` hold the messages to compare
+with, `extensions` holds the details.
+
+```ts
+import { DecodeError } from "bysquare";
+import { decode } from "bysquare/pay";
+
+try {
+	decode(qrstring);
+} catch (error) {
+	if (error instanceof DecodeError) {
+		console.error(error.message, error.extensions);
+	}
+}
+```
+
+`decodeHeader` reads the bysquare type, version and document type from the
+first two bytes of a base32hex-decoded QR string, which tells which decoder to
+use:
+
+```ts
+import {
+	decodeBase32Hex,
+	decodeHeader,
+} from "bysquare";
+import * as invoice from "bysquare/invoice";
+import * as pay from "bysquare/pay";
+
+const bytes = decodeBase32Hex(qrstring, true);
+const header = decodeHeader(bytes.subarray(0, 2));
+
+// bysquareType 0 is PAY, 1 is Invoice
+const model = header.bysquareType === 0
+	? pay.decode(qrstring)
+	: invoice.decode(qrstring);
+```
+
 ## CLI
 
 ```sh

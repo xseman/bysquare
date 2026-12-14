@@ -178,11 +178,11 @@ export function encode(
 
 	const payloadTabbed = serialize(model);
 	const payloadChecked = addChecksum(payloadTabbed);
+	const lzmaBody = lzma.compress(payloadChecked);
 
 	const bysquareType = 0x01; // TYPE_INVOICE
 	const header = buildBysquareHeader([bysquareType, version, model.documentType, 0x00]);
 	const payloadLength = buildPayloadLength(payloadChecked.byteLength);
-	const lzmaBody = lzma.compress(payloadChecked);
 	const output = new Uint8Array(header.length + payloadLength.byteLength + lzmaBody.byteLength);
 	output.set(header, 0);
 	output.set(payloadLength, header.length);

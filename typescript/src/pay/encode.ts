@@ -276,10 +276,10 @@ export function encode(
 
 	const payloadTabbed = serialize(model);
 	const payloadChecked = addChecksum(payloadTabbed);
+	const lzmaBody = lzma.compress(payloadChecked);
 
 	const header = buildBysquareHeader([0x00, version, 0x00, 0x00]);
 	const payloadLength = buildPayloadLength(payloadChecked.byteLength);
-	const lzmaBody = lzma.compress(payloadChecked);
 	const output = new Uint8Array(header.length + payloadLength.byteLength + lzmaBody.byteLength);
 	output.set(header, 0);
 	output.set(payloadLength, header.length);

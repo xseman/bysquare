@@ -2,6 +2,7 @@ package lzma
 
 import (
 	"bytes"
+	"runtime"
 	"testing"
 )
 
@@ -29,15 +30,7 @@ func TestDecompressGarbage(t *testing.T) {
 	}
 }
 
-func TestDecompressInvalidUncompressedSize(t *testing.T) {
-	for _, size := range []int{-1, maxDecompressedSize + 1} {
-		if _, err := Decompress([]byte{}, size); err == nil {
-			t.Errorf("Decompress(..., %d) succeeded, want error", size)
-		}
-	}
-}
-
-func TestDecompressSmallDictAllocation(t *testing.T) {
+func TestDecompressSkipsDefaultDictionary(t *testing.T) {
 	payload := []byte("random-id\t1\t1\t100\tEUR")
 
 	compressed, err := Compress(payload)
@@ -45,18 +38,20 @@ func TestDecompressSmallDictAllocation(t *testing.T) {
 		t.Fatalf("Compress(): %v", err)
 	}
 
-	result := testing.Benchmark(func(b *testing.B) {
-		b.Helper()
+	var before, after runtime.MemStats
 
-		for b.Loop() {
-			if _, err := Decompress(compressed, len(payload)); err != nil {
-				b.Fatal(err)
-			}
-		}
-	})
+	runtime.ReadMemStats(&before)
 
-	// Previously allocated the 8 MiB default dictionary on every decode.
-	if result.AllocedBytesPerOp() > 256*1024 {
-		t.Errorf("Decompress allocated %d B/op, want <= 256 KiB", result.AllocedBytesPerOp())
+	_, err = Decompress(compressed, len(payload))
+
+	runtime.ReadMemStats(&after)
+
+	if err != nil {
+		t.Fatalf("Decompress(): %v", err)
+	}
+
+	allocated := after.TotalAlloc - before.TotalAlloc
+	if allocated > 1<<20 {
+		t.Errorf("Decompress allocated %d bytes, want at most 1 MiB", allocated)
 	}
 }

@@ -32,7 +32,7 @@ export function encode(
 	let bitsLeft = 0;
 
 	for (let i = 0; i < input.length; i++) {
-		buffer = (buffer << 8) | (input[i] & 0xFF);
+		buffer = (buffer << 8) | input[i];
 		bitsLeft += 8;
 
 		while (bitsLeft >= base32Hex.bits) {

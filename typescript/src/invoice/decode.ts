@@ -24,8 +24,6 @@ import type {
 	TaxCategorySummary,
 } from "./types.js";
 
-const textDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
-
 /**
  * Parse a tab-separated intermediate format into DataModel.
  *
@@ -136,10 +134,8 @@ export function deserialize(
 		}
 		: undefined;
 
-	// Tax category summaries (5 fields per summary)
-	const rawTaxCount = next();
-	const remaining = Math.max(data.length - i, 0);
-	const taxCount = decodeCount(rawTaxCount, Math.floor(remaining / 5));
+	// Tax category summaries
+	const taxCount = decodeCount(next(), data.length);
 	const taxCategorySummaries: TaxCategorySummary[] = [];
 
 	for (let t = 0; t < taxCount; t++) {
@@ -204,7 +200,7 @@ export function decode(qr: string): DataModel {
 		});
 	}
 
-	const headerBytes = bytes.subarray(0, 2);
+	const headerBytes = bytes.slice(0, 2);
 	const headerData = decodeHeader(headerBytes);
 
 	if (headerData.bysquareType !== 0x01) {
@@ -220,13 +216,7 @@ export function decode(qr: string): DataModel {
 	}
 
 	const payloadLength = bytes[2] | (bytes[3] << 8);
-	if (payloadLength < 4) {
-		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
-			error: "Decompressed payload is shorter than the CRC32 checksum",
-		});
-	}
-
-	const decompressed = lzma.decompress(bytes.subarray(4), payloadLength);
+	const decompressed = lzma.decompress(bytes.slice(4), payloadLength);
 
 	if (decompressed.byteLength < 4) {
 		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
@@ -234,10 +224,14 @@ export function decode(qr: string): DataModel {
 		});
 	}
 
-	// Verify CRC32 checksum on raw decompressed bytes before UTF-8 decoding
-	const storedChecksum = new DataView(decompressed.buffer, decompressed.byteOffset, 4)
+	// Extract checksum and body
+	const checksumBytes = decompressed.slice(0, 4);
+	const decompressedBody = decompressed.slice(4);
+
+	// Verify CRC32 checksum integrity on the raw bytes, as Go does: decoding
+	// first drops a leading BOM and replaces invalid UTF-8.
+	const storedChecksum = new DataView(checksumBytes.buffer, checksumBytes.byteOffset, 4)
 		.getUint32(0, true);
-	const decompressedBody = decompressed.subarray(4);
 
 	const computedChecksum = crc32Bytes(decompressedBody);
 
@@ -248,7 +242,8 @@ export function decode(qr: string): DataModel {
 		});
 	}
 
-	const decoded = textDecoder.decode(decompressedBody);
+	// ignoreBOM keeps a leading U+FEFF in the first field, as Go does.
+	const decoded = new TextDecoder("utf-8", { ignoreBOM: true }).decode(decompressedBody);
 
 	return deserialize(decoded, headerData.documentType as InvoiceDocumentType);
 }

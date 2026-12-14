@@ -179,17 +179,17 @@ func Encode(model DataModel, opts ...EncodeOptions) (string, error) {
 	payloadTabbed := serialize(model)
 	payloadChecked := bysquare.AddChecksum(payloadTabbed)
 
+	lzmaBody, err := lzma.Compress(payloadChecked)
+	if err != nil {
+		return "", err
+	}
+
 	header, err := bysquare.BuildBysquareHeader(0x01, uint8(options.Version), uint8(model.DocumentType), 0x00)
 	if err != nil {
 		return "", err
 	}
 
 	length, err := bysquare.BuildPayloadLength(len(payloadChecked))
-	if err != nil {
-		return "", err
-	}
-
-	lzmaBody, err := lzma.Compress(payloadChecked)
 	if err != nil {
 		return "", err
 	}

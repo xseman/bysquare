@@ -29,18 +29,9 @@ func deserialize(tabString string) (DataModel, error) {
 
 	invoiceID := next()
 
-	// A payment takes at least 12 fields before beneficiaries; cap at what the
-	// remaining fields can hold so a crafted count cannot allocate tens of
-	// thousands of empty payments from a tiny LZMA payload.
-	rawPaymentsCount := field.ParseNumber(next())
-	remaining := len(data) - i
-
-	maxPayments := 0
-	if remaining > 0 {
-		maxPayments = max(remaining/12, 1)
-	}
-
-	paymentsCount := min(rawPaymentsCount, maxPayments)
+	// A count never exceeds the fields left; a foreign payload (an invoice fed
+	// to this decoder) would otherwise ask for millions of empty payments.
+	paymentsCount := min(field.ParseNumber(next()), len(data))
 
 	payments := make([]Payment, 0, max(paymentsCount, 0))
 
@@ -188,12 +179,6 @@ func Decode(qr string) (DataModel, error) {
 	}
 
 	payloadLength := binary.LittleEndian.Uint16(bytes[2:4])
-	if payloadLength < 4 {
-		return DataModel{}, &bysquare.DecodeError{
-			Message:    bysquare.DecodeErrorMessage.LZMADecompressionFailed,
-			Extensions: map[string]any{"error": "Decompressed payload is shorter than the CRC32 checksum"},
-		}
-	}
 
 	decompressed, err := lzma.Decompress(bytes[4:], int(payloadLength))
 	if err != nil {

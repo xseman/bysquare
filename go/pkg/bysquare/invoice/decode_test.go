@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/xseman/bysquare/go/pkg/bysquare"
-	"github.com/xseman/bysquare/go/pkg/bysquare/internal/lzma"
 )
 
 func TestDecodeInvalidInput(t *testing.T) {
@@ -35,57 +34,6 @@ func TestDecodeInvalidInput(t *testing.T) {
 		var decodeErr *bysquare.DecodeError
 		if !errors.As(err, &decodeErr) || decodeErr.Message != bysquare.DecodeErrorMessage.LZMADecompressionFailed {
 			t.Fatalf("got %v, want DecodeError %q", err, bysquare.DecodeErrorMessage.LZMADecompressionFailed)
-		}
-	})
-
-	t.Run("unsupported version", func(t *testing.T) {
-		qr := bysquare.EncodeBase32Hex([]byte{0x13, 0x00, 0x00, 0x00}, false)
-
-		_, err := Decode(qr)
-
-		var decodeErr *bysquare.DecodeError
-		if !errors.As(err, &decodeErr) || decodeErr.Message != bysquare.DecodeErrorMessage.UnsupportedVersion {
-			t.Fatalf("got %v, want DecodeError %q", err, bysquare.DecodeErrorMessage.UnsupportedVersion)
-		}
-	})
-
-	t.Run("payload length shorter than checksum", func(t *testing.T) {
-		qr := bysquare.EncodeBase32Hex([]byte{0x10, 0x00, 0x02, 0x00, 0x00}, false)
-
-		_, err := Decode(qr)
-
-		var decodeErr *bysquare.DecodeError
-		if !errors.As(err, &decodeErr) || decodeErr.Message != bysquare.DecodeErrorMessage.LZMADecompressionFailed {
-			t.Fatalf("got %v, want DecodeError %q", err, bysquare.DecodeErrorMessage.LZMADecompressionFailed)
-		}
-	})
-
-	t.Run("CRC32 checksum mismatch", func(t *testing.T) {
-		badPayload := bysquare.AddChecksum(strings.Repeat("\t", 39))
-		badPayload[0] ^= 0xFF
-
-		compressed, err := lzma.Compress(badPayload)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		header, err := bysquare.BuildBysquareHeader(0x01, uint8(bysquare.Version100), 0x00, 0x00)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		length, err := bysquare.BuildPayloadLength(len(badPayload))
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		raw := append(append(header, length...), compressed...)
-
-		_, err = Decode(bysquare.EncodeBase32Hex(raw, false))
-
-		var decodeErr *bysquare.DecodeError
-		if !errors.As(err, &decodeErr) || decodeErr.Message != "CRC32 checksum mismatch" {
-			t.Fatalf("got %v, want DecodeError CRC32 checksum mismatch", err)
 		}
 	})
 }

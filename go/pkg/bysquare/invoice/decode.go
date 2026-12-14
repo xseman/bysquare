@@ -121,10 +121,8 @@ func deserialize(tabString string, documentType InvoiceDocumentType) DataModel {
 		}
 	}
 
-	// Tax category summaries (5 fields per summary).
-	rawTaxCount := nextInt()
-	remaining := max(len(data)-i, 0)
-	taxCount := min(rawTaxCount, remaining/5)
+	// Tax category summaries
+	taxCount := min(nextInt(), len(data))
 
 	model.TaxCategorySummaries = make([]TaxCategorySummary, max(taxCount, 0))
 	for t := range taxCount {
@@ -187,12 +185,6 @@ func Decode(qr string) (DataModel, error) {
 	}
 
 	payloadLength := binary.LittleEndian.Uint16(bytes[2:4])
-	if payloadLength < 4 {
-		return DataModel{}, &bysquare.DecodeError{
-			Message:    bysquare.DecodeErrorMessage.LZMADecompressionFailed,
-			Extensions: map[string]any{"error": "Decompressed payload is shorter than the CRC32 checksum"},
-		}
-	}
 
 	decompressed, err := lzma.Decompress(bytes[4:], int(payloadLength))
 	if err != nil {

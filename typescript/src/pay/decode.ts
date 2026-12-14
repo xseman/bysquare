@@ -23,8 +23,6 @@ import {
 	type StandingOrder,
 } from "./types.js";
 
-const textDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
-
 /**
  * Parse a tab-separated intermediate format into DataModel.
  *
@@ -88,13 +86,9 @@ export function deserialize(tabString: string): DataModel {
 
 	// Base fields
 	const invoiceId = decodeString(next());
-	// A payment takes at least 12 fields before beneficiaries; cap at what the
-	// remaining fields can hold so a crafted count cannot allocate tens of
-	// thousands of empty payments from a tiny LZMA payload.
-	const rawPaymentsCount = next();
-	const remaining = data.length - i;
-	const maxPayments = remaining > 0 ? Math.max(Math.floor(remaining / 12), 1) : 0;
-	const paymentsCount = decodeCount(rawPaymentsCount, maxPayments);
+	// A count never exceeds the fields left; a foreign payload (an invoice fed
+	// to this decoder) would otherwise ask for millions of empty payments.
+	const paymentsCount = decodeCount(next(), data.length);
 
 	const payments = new Array<Payment>();
 
@@ -252,7 +246,7 @@ export function decode(qr: string): DataModel {
 		});
 	}
 
-	const headerBytes = bytes.subarray(0, 2);
+	const headerBytes = bytes.slice(0, 2);
 	const headerData = decodeHeader(headerBytes);
 
 	if (headerData.bysquareType !== 0x00) {
@@ -268,13 +262,7 @@ export function decode(qr: string): DataModel {
 	}
 
 	const payloadLength = bytes[2] | (bytes[3] << 8);
-	if (payloadLength < 4) {
-		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
-			error: "Decompressed payload is shorter than the CRC32 checksum",
-		});
-	}
-
-	const decompressed = lzma.decompress(bytes.subarray(4), payloadLength);
+	const decompressed = lzma.decompress(bytes.slice(4), payloadLength);
 
 	if (decompressed.byteLength < 4) {
 		throw new DecodeError(DecodeErrorMessage.LZMADecompressionFailed, {
@@ -282,10 +270,14 @@ export function decode(qr: string): DataModel {
 		});
 	}
 
-	// Verify CRC32 checksum on raw decompressed bytes before UTF-8 decoding
-	const storedChecksum = new DataView(decompressed.buffer, decompressed.byteOffset, 4)
+	// Extract checksum and body
+	const checksumBytes = decompressed.slice(0, 4);
+	const decompressedBody = decompressed.slice(4);
+
+	// Verify CRC32 checksum integrity on the raw bytes, as Go does: decoding
+	// first drops a leading BOM and replaces invalid UTF-8.
+	const storedChecksum = new DataView(checksumBytes.buffer, checksumBytes.byteOffset, 4)
 		.getUint32(0, true);
-	const decompressedBody = decompressed.subarray(4);
 
 	const computedChecksum = crc32Bytes(decompressedBody);
 	if (storedChecksum !== computedChecksum) {
@@ -295,7 +287,8 @@ export function decode(qr: string): DataModel {
 		});
 	}
 
-	const decoded = textDecoder.decode(decompressedBody);
+	// ignoreBOM keeps a leading U+FEFF in the first field, as Go does.
+	const decoded = new TextDecoder("utf-8", { ignoreBOM: true }).decode(decompressedBody);
 
 	return deserialize(decoded);
 }

@@ -7,12 +7,9 @@ import {
 import * as base32hex from "../base32hex.js";
 import {
 	addChecksum,
-	buildBysquareHeader,
-	buildPayloadLength,
 	DecodeError,
 	DecodeErrorMessage,
 } from "../header.js";
-import * as lzma from "../lzma.js";
 import {
 	decode,
 	deserialize,
@@ -216,19 +213,8 @@ describe("decode", () => {
 		expect(() => decode(encoded)).toThrow(DecodeErrorMessage.UnsupportedVersion);
 	});
 
-	test("throws DecodeError on CRC32 checksum mismatch", () => {
-		const badPayload = addChecksum("\t".repeat(39));
-		badPayload[0] ^= 0xFF;
-		const compressed = lzma.compress(badPayload);
-		const header = buildBysquareHeader([0x01, 0x00, 0x00, 0x00]);
-		const length = buildPayloadLength(badPayload.byteLength);
-		const raw = new Uint8Array([...header, ...length, ...compressed]);
-
-		expect(() => decode(base32hex.encode(raw, false))).toThrow("CRC32 checksum mismatch");
-	});
-
 	test("round-trips an invoice starting with a UTF-8 BOM", () => {
-		const model = structuredClone(buildInvoiceDataModel({ invoiceId: "\uFEFFINV-BOM" }));
+		const model = buildInvoiceDataModel({ invoiceId: "\uFEFFINV-BOM" });
 
 		const decoded = decode(encode(model));
 

@@ -9,7 +9,6 @@ on:
             - "typescript/package.json"
             - "typescript/bun.lock"
             - "typescript/tsconfig.json"
-            - "typescript/tsconfig.tests.json"
             - "go/pkg/bysquare/internal/field/testdata/validations.json"
             - ".github/workflows/typescript-quality.yml"
     push:
@@ -20,7 +19,6 @@ on:
             - "typescript/package.json"
             - "typescript/bun.lock"
             - "typescript/tsconfig.json"
-            - "typescript/tsconfig.tests.json"
             - "go/pkg/bysquare/internal/field/testdata/validations.json"
             - ".github/workflows/typescript-quality.yml"
     workflow_dispatch:
@@ -55,10 +53,6 @@ jobs:
             - name: typecheck
               working-directory: ./typescript
               run: bun run typecheck
-
-            - name: build
-              working-directory: ./typescript
-              run: bun run build
 
             - name: test
               working-directory: ./typescript

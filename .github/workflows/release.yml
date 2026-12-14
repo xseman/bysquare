@@ -35,7 +35,6 @@ permissions:
 jobs:
     release-please:
         name: Release Please
-        if: github.event_name == 'push'
         runs-on: ubuntu-latest
         outputs:
             typescript_release_created: ${{ steps.release.outputs['typescript--release_created'] }}
@@ -53,7 +52,7 @@ jobs:
     typescript-publish:
         name: Publish TypeScript Package
         needs: [release-please]
-        if: ${{ always() && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.typescript_release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.typescript_release == true)) }}
+        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.typescript_release_created) || (github.event_name == 'workflow_dispatch' && inputs.typescript_release == true) }}
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -91,7 +90,7 @@ jobs:
     go-build:
         name: Build Go Artifacts
         needs: release-please
-        if: ${{ always() && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.go_release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.go_release == true)) }}
+        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.go_release_created) || (github.event_name == 'workflow_dispatch' && inputs.go_release == true) }}
         runs-on: ${{ matrix.os }}
         strategy:
             matrix:
@@ -179,7 +178,7 @@ jobs:
     go-upload:
         name: Upload Go Release Assets
         needs: [release-please, go-build]
-        if: ${{ always() && needs.go-build.result == 'success' && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.go_release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.go_release == true)) }}
+        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.go_release_created) || (github.event_name == 'workflow_dispatch' && inputs.go_release == true) }}
         runs-on: ubuntu-latest
         steps:
             - uses: actions/download-artifact@v8

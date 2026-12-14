@@ -46,11 +46,11 @@ flowchart TB
     end
 
     subgraph Core["Go Core"]
-        LIB["libbysquare.so/dll"]
+        LIB["libbysquare.so/.dylib/.dll"]
     end
 
     ANY --> ENC & DEC & ENCI & DECI & DETECT & VER
-    ENC & DEC & ENCI & DECI & VER --> LIB
+    ENC & DEC & ENCI & DECI & DETECT & VER --> LIB
     LIB --> FREE
 
     style ENC fill:#E1BEE7,stroke:#7B1FA2,stroke-width:1.5px
@@ -65,27 +65,20 @@ flowchart TB
 
 ## Prerequisites
 
-**Note:** These examples are designed for Linux. For macOS/Windows support, you'll
-need to adapt the build and run scripts for platform-specific library extensions.
-
 Build the shared library:
 
 ```bash
 ./build.sh
 ```
 
-This creates `libbysquare.so` in `../../go/bin/`.
+This creates `libbysquare.so` (Linux), `libbysquare.dylib` (macOS), or `libbysquare.dll` (Windows) in `../../go/bin/`.
 
 ## C API
 
-The full C API reference - function signatures, configuration bitflags, error
-handling, memory management and thread safety - lives next to the
-implementation in
+The full C API reference (function signatures, configuration bitflags, error handling, memory management, and thread safety) lives next to the implementation in
 [`../../go/cmd/libbysquare/README.md`](../../go/cmd/libbysquare/README.md).
 
-In short: encode functions take a `config` bitflag argument (`-1` for
-defaults), every function returns a heap string that must be released with
-`bysquare_free()`, and failures come back as `"ERROR:<message>"`.
+In short: encode functions take a `config` bitflag argument (`-1` for defaults), string-returning functions allocate on the C heap and must be released with `bysquare_free()`, and failures come back as `"ERROR:<message>"`.
 
 ## Troubleshooting
 

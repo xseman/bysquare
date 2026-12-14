@@ -3,8 +3,20 @@ using System.Runtime.InteropServices;
 
 class Example
 {
-    // Determine library name based on platform
+    // Determine library name based on platform (Windows builds libbysquare.dll)
     private const string LibName = "bysquare";
+
+    static Example()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(Example).Assembly, (name, assembly, searchPath) =>
+        {
+            if (name == LibName && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                return NativeLibrary.Load("libbysquare.dll", assembly, searchPath);
+            }
+            return IntPtr.Zero;
+        });
+    }
 
     // Config bitflags
     private const int BYSQUARE_DEBURR = 0b00000001;  // Bit 0: Enable diacritics removal
@@ -35,12 +47,22 @@ class Example
     [DllImport(LibName, CallingConvention = CallingConvention.Cdecl)]
     private static extern void bysquare_free(IntPtr ptr);
 
+    private static string ReadAndFree(IntPtr ptr)
+    {
+        try
+        {
+            return Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
+        }
+        finally
+        {
+            bysquare_free(ptr);
+        }
+    }
+
     // Managed wrapper methods that handle marshaling automatically
     private static string bysquare_pay_encode(string jsonData, int config)
     {
-        IntPtr ptr = bysquare_pay_encode_raw(jsonData, config);
-        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
-        bysquare_free(ptr);
+        string result = ReadAndFree(bysquare_pay_encode_raw(jsonData, config));
 
         if (result.StartsWith("ERROR:"))
         {
@@ -53,9 +75,7 @@ class Example
 
     private static string bysquare_pay_decode(string qrString)
     {
-        IntPtr ptr = bysquare_pay_decode_raw(qrString);
-        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
-        bysquare_free(ptr);
+        string result = ReadAndFree(bysquare_pay_decode_raw(qrString));
 
         if (result.StartsWith("ERROR:"))
         {
@@ -68,9 +88,7 @@ class Example
 
     private static string bysquare_invoice_encode(string jsonData, int config)
     {
-        IntPtr ptr = bysquare_invoice_encode_raw(jsonData, config);
-        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
-        bysquare_free(ptr);
+        string result = ReadAndFree(bysquare_invoice_encode_raw(jsonData, config));
 
         if (result.StartsWith("ERROR:"))
         {
@@ -83,9 +101,7 @@ class Example
 
     private static string bysquare_invoice_decode(string qrString)
     {
-        IntPtr ptr = bysquare_invoice_decode_raw(qrString);
-        string result = Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
-        bysquare_free(ptr);
+        string result = ReadAndFree(bysquare_invoice_decode_raw(qrString));
 
         if (result.StartsWith("ERROR:"))
         {

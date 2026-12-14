@@ -120,6 +120,8 @@ func TestDetectType(t *testing.T) {
 	payQR := payEncode([]byte(samplePayJSON), -1)
 	invQR := invoiceEncode([]byte(sampleInvoiceJSON), -1)
 	unknownQR := bysquare.EncodeBase32Hex([]byte{0x20, 0x00, 0x00, 0x00}, false)
+	unsupportedVersionQR := bysquare.EncodeBase32Hex([]byte{0x03, 0x00, 0x00, 0x00}, false)
+	shortHeaderOnly := bysquare.EncodeBase32Hex([]byte{0x00, 0x00}, false)
 
 	tests := []struct {
 		name  string
@@ -129,6 +131,8 @@ func TestDetectType(t *testing.T) {
 		{"pay", payQR, 0},
 		{"invoice", invQR, 1},
 		{"unsupported type nibble", unknownQR, -1},
+		{"unsupported version nibble", unsupportedVersionQR, -1},
+		{"shorter than header plus length", shortHeaderOnly, -1},
 		{"empty", "", -1},
 		{"short", "00", -1},
 		{"invalid base32hex", "!!!", -1},

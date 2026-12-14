@@ -64,10 +64,13 @@
 				if (qrCode) {
 					try {
 						const decoded = decode(qrCode.data);
-						result.innerHTML = `
-								<h3>Found QR code on page ${i}</h3>
-								<pre>${JSON.stringify(decoded, null, 2)}</pre>
-							`;
+						const heading = document.createElement("h3");
+						heading.textContent = `Found QR code on page ${i}`;
+
+						const pre = document.createElement("pre");
+						pre.textContent = JSON.stringify(decoded, null, 2);
+
+						result.replaceChildren(heading, pre);
 						return;
 					} catch (decodeError) {
 						console.error("Decode error:", decodeError);

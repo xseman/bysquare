@@ -9,7 +9,8 @@ package main
 //    INVOICE_ENCODE: bysquare_invoice_encode(json, config) -> *char
 //    INVOICE_DECODE: bysquare_invoice_decode(qr) -> *json
 //    DETECT:         bysquare_detect_type(qr) -> int (0=pay, 1=invoice, -1=error)
-//    CLEANUP:        free(ptr)
+//    VERSION:        bysquare_version() -> *char (C heap, caller must free)
+//    CLEANUP:        bysquare_free(ptr)
 //
 // Configuration is passed as a bitflag integer (C.int):
 //    Bits 0-23:  Configuration flags (24 available)
@@ -37,6 +38,13 @@ package main
 /*
 #include <stdlib.h>
 #include <string.h>
+
+#define BYSQUARE_DEBURR         0x00000001
+#define BYSQUARE_VALIDATE       0x00000002
+#define BYSQUARE_VERSION_100    (0 << 24)
+#define BYSQUARE_VERSION_110    (1 << 24)
+#define BYSQUARE_VERSION_120    (2 << 24)
+#define BYSQUARE_CONFIG_DEFAULT (-1)
 */
 import "C"
 
@@ -147,11 +155,16 @@ func invoiceDecode(input string) string {
 
 func detectType(input string) int {
 	rawBytes, err := bysquare.DecodeBase32Hex(input, true)
-	if err != nil || len(rawBytes) < 2 {
+	if err != nil || len(rawBytes) < 4 {
 		return -1
 	}
 
-	switch bysquare.DecodeHeader(rawBytes).BysquareType {
+	header := bysquare.DecodeHeader(rawBytes)
+	if header.Version > uint8(bysquare.Version120) {
+		return -1
+	}
+
+	switch header.BysquareType {
 	case 0x00:
 		return 0
 	case 0x01:
@@ -248,7 +261,13 @@ func bysquare_free(ptr *C.char) {
 }
 
 //export bysquare_version
-func bysquare_version() *C.char {
+func bysquare_version() (ret *C.char) {
+	defer func() {
+		if r := recover(); r != nil {
+			ret = C.CString(fmt.Sprintf("ERROR:panic: %v", r))
+		}
+	}()
+
 	return C.CString(version)
 }
 

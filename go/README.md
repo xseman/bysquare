@@ -158,6 +158,16 @@ func main() {
 }
 ```
 
+To customize encoding, pass `pay.EncodeOptions` (options replace defaults as a whole, so set every field). Some Slovak banking apps have defects with the default v1.2.0 header (see [#133](https://github.com/xseman/bysquare/issues/133)); passing `bysquare.Version100` writes a v1.0.0 header while keeping beneficiary fields:
+
+```go
+qr, err := pay.Encode(payment, pay.EncodeOptions{
+	Deburr:   true,
+	Validate: true,
+	Version:  bysquare.Version100,
+})
+```
+
 #### Invoice by square
 
 ```go
@@ -244,7 +254,7 @@ bysquare invoice encode invoice.json
 #### Invoice Decode
 
 ```bash
-bysquare invoice decode "10D80..."
+bysquare invoice decode "20084..."
 ```
 
 #### Auto-detect Decode
@@ -278,12 +288,12 @@ int bysquare_detect_type(char* qrString);
 void bysquare_free(char* ptr);
 
 // Get library version
-char* bysquare_version();
+char* bysquare_version(void);
 ```
 
 **Memory Management:**
 
-Always call `bysquare_free()` on returned strings to prevent memory leaks:
+Always call `bysquare_free()` on strings returned by encode, decode, and `bysquare_version()`, including `ERROR:` strings, to prevent memory leaks:
 
 ```python
 result = lib.bysquare_pay_encode(data, -1)

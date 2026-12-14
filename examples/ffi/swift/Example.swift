@@ -5,11 +5,12 @@ let libName = "libbysquare.so"
 #elseif os(macOS)
 let libName = "libbysquare.dylib"
 #else
-let libName = "libbysquare.dll"
+#error("Unsupported platform: dlopen is only available on Linux and macOS")
 #endif
 
 guard let lib = dlopen(libName, RTLD_NOW) else {
-    fatalError("Failed to load library: \(String(cString: dlerror()))")
+    let message = dlerror().map { String(cString: $0) } ?? "unknown error"
+    fatalError("Failed to load library: \(message)")
 }
 
 // Config bitflags
@@ -28,12 +29,19 @@ typealias DecodeFunc = @convention(c) (UnsafePointer<CChar>?) -> UnsafePointer<C
 typealias DetectTypeFunc = @convention(c) (UnsafePointer<CChar>?) -> Int32
 typealias FreeFunc = @convention(c) (UnsafeMutablePointer<CChar>?) -> Void
 
-let encode = unsafeBitCast(dlsym(lib, "bysquare_pay_encode"), to: EncodeFunc.self)
-let decode = unsafeBitCast(dlsym(lib, "bysquare_pay_decode"), to: DecodeFunc.self)
-let encodeInvoice = unsafeBitCast(dlsym(lib, "bysquare_invoice_encode"), to: EncodeFunc.self)
-let decodeInvoice = unsafeBitCast(dlsym(lib, "bysquare_invoice_decode"), to: DecodeFunc.self)
-let detectType = unsafeBitCast(dlsym(lib, "bysquare_detect_type"), to: DetectTypeFunc.self)
-let free = unsafeBitCast(dlsym(lib, "bysquare_free"), to: FreeFunc.self)
+func loadSymbol<T>(_ name: String, as type: T.Type) -> T {
+    guard let symbol = dlsym(lib, name) else {
+        fatalError("Failed to resolve symbol \(name)")
+    }
+    return unsafeBitCast(symbol, to: type)
+}
+
+let encode = loadSymbol("bysquare_pay_encode", as: EncodeFunc.self)
+let decode = loadSymbol("bysquare_pay_decode", as: DecodeFunc.self)
+let encodeInvoice = loadSymbol("bysquare_invoice_encode", as: EncodeFunc.self)
+let decodeInvoice = loadSymbol("bysquare_invoice_decode", as: DecodeFunc.self)
+let detectType = loadSymbol("bysquare_detect_type", as: DetectTypeFunc.self)
+let bysquareFree = loadSymbol("bysquare_free", as: FreeFunc.self)
 
 defer {
     dlclose(lib)
@@ -90,11 +98,17 @@ let invoiceJson = """
 }
 """
 
+func readAndFree(_ result: UnsafePointer<CChar>?) -> String {
+    guard let result = result else {
+        fatalError("Library returned NULL")
+    }
+    defer { bysquareFree(UnsafeMutablePointer(mutating: result)) }
+    return String(cString: result)
+}
+
 // Helper function for PAY encode + error handling
 func encodeQR(_ json: String, _ config: Int32) -> String {
-    let result = encode(json, config)
-    let qr = String(cString: result!)
-    free(UnsafeMutablePointer(mutating: result))
+    let qr = readAndFree(encode(json, config))
     if qr.hasPrefix("ERROR:") {
         fatalError("Encoding error: \(String(qr.dropFirst(6)))")
     }
@@ -103,9 +117,7 @@ func encodeQR(_ json: String, _ config: Int32) -> String {
 
 // Helper function for invoice encode + error handling
 func encodeInvoiceQR(_ json: String, _ config: Int32) -> String {
-    let result = encodeInvoice(json, config)
-    let qr = String(cString: result!)
-    free(UnsafeMutablePointer(mutating: result))
+    let qr = readAndFree(encodeInvoice(json, config))
     if qr.hasPrefix("ERROR:") {
         fatalError("Invoice encoding error: \(String(qr.dropFirst(6)))")
     }
@@ -121,9 +133,7 @@ let qrCustom = encodeQR(paymentJson, BYSQUARE_DEBURR | BYSQUARE_VERSION_110)
 print("PAY custom config:  \(qrCustom)")
 
 // PAY: Decode
-let decodeResult = decode(qrDefault)
-let decodedJson = String(cString: decodeResult!)
-free(UnsafeMutablePointer(mutating: decodeResult))
+let decodedJson = readAndFree(decode(qrDefault))
 if decodedJson.hasPrefix("ERROR:") {
     fatalError("Decoding error: \(String(decodedJson.dropFirst(6)))")
 }
@@ -134,9 +144,7 @@ let qrInvoice = encodeInvoiceQR(invoiceJson, BYSQUARE_CONFIG_DEFAULT)
 print("Invoice: \(qrInvoice)")
 
 // Invoice: Decode
-let invoiceDecodeResult = decodeInvoice(qrInvoice)
-let decodedInvoice = String(cString: invoiceDecodeResult!)
-free(UnsafeMutablePointer(mutating: invoiceDecodeResult))
+let decodedInvoice = readAndFree(decodeInvoice(qrInvoice))
 if decodedInvoice.hasPrefix("ERROR:") {
     fatalError("Invoice decoding error: \(String(decodedInvoice.dropFirst(6)))")
 }

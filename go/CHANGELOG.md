@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.2](https://github.com/xseman/bysquare/compare/go/v0.7.1...go/v0.7.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* bound Go LZMA decoder dictionary and verify CRC32 over raw bytes in TypeScript ([#182](https://github.com/xseman/bysquare/issues/182)) ([93c77a1](https://github.com/xseman/bysquare/commit/93c77a1e0c763359104c017d93d5407b09f5e951))
+* emit FFI config macros, fix browser example XSS and card IDs, and correct docs ([#185](https://github.com/xseman/bysquare/issues/185)) ([1f97525](https://github.com/xseman/bysquare/commit/1f97525bbed5b0c910619ae4a8ff4661a2577e0f))
+* harden invoice validation, codecs, and TypeScript CLI error handling ([#175](https://github.com/xseman/bysquare/issues/175)) ([54c50c8](https://github.com/xseman/bysquare/commit/54c50c81739f68bb400bfd2fa24f9e5dd407aff7))
+* support combined payment options and align validation and deserialization across Go and TypeScript ([#183](https://github.com/xseman/bysquare/issues/183)) ([45cc400](https://github.com/xseman/bysquare/commit/45cc40046b878f9c0cfb9750d5b3fbc4f9faabd0))
+* validate IBAN, BIC, currency and date the same way in Go and TypeScript ([#181](https://github.com/xseman/bysquare/issues/181)) ([9b18578](https://github.com/xseman/bysquare/commit/9b18578c47a07ca2df87ab40d74d3ebfc77d4af0))
+* write zero number fields the same way in Go and TypeScript ([#180](https://github.com/xseman/bysquare/issues/180)) ([5528b8e](https://github.com/xseman/bysquare/commit/5528b8e3d5f96879366746af71753824c6a17410))
+
 ## [0.7.1](https://github.com/xseman/bysquare/compare/go/v0.7.0...go/v0.7.1) (2026-12-11)
 
 

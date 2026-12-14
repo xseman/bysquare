@@ -17,12 +17,18 @@ import {
 
 import { decompress } from "lzma1";
 import * as base32hex from "../base32hex.js";
-import { crc32 } from "../crc32.js";
 import {
+	crc32,
+	crc32Bytes,
+} from "../crc32.js";
+import {
+	buildBysquareHeader,
+	buildPayloadLength,
 	DecodeError,
 	DecodeErrorMessage,
 } from "../header.js";
 import { FORSYS_INVOICE_ENCODED } from "../invoice/testdata/invoices.js";
+import * as lzma from "../lzma.js";
 import {
 	decode,
 	deserialize,
@@ -157,6 +163,21 @@ describe("decode error cases", () => {
 		const decoded = decode(encode(data));
 
 		expect(decoded.invoiceId).toBe("\uFEFFINV-BOM");
+	});
+
+	test("checks the CRC32 over raw bytes, so invalid UTF-8 decodes as in Go", () => {
+		const body = new Uint8Array([0x69, 0x64, 0xFF, 0x09, 0x30]); // "id\xFF\t0"
+		const payload = new Uint8Array(4 + body.byteLength);
+		new DataView(payload.buffer).setUint32(0, crc32Bytes(body), true);
+		payload.set(body, 4);
+		const header = buildBysquareHeader([0x00, 0x02, 0x00, 0x00]);
+		const payloadLength = buildPayloadLength(payload.byteLength);
+		const compressed = lzma.compress(payload);
+		const qr = base32hex.encode([...header, ...payloadLength, ...compressed], false);
+
+		const decoded = decode(qr);
+
+		expect(decoded.invoiceId).toBe("id\uFFFD");
 	});
 
 	test("throws DecodeError when the payload length header is zero", () => {

@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 
 class Example
 {
-    // Determine library name based on platform
-    private const string LibName = "bysquare";
+    // .NET appends the platform suffix: libbysquare.so, .dylib or .dll
+    private const string LibName = "libbysquare";
 
     // Config bitflags
     private const int BYSQUARE_DEBURR = 0b00000001;  // Bit 0: Enable diacritics removal

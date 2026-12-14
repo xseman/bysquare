@@ -9,7 +9,8 @@ package main
 //    INVOICE_ENCODE: bysquare_invoice_encode(json, config) -> *char
 //    INVOICE_DECODE: bysquare_invoice_decode(qr) -> *json
 //    DETECT:         bysquare_detect_type(qr) -> int (0=pay, 1=invoice, -1=error)
-//    CLEANUP:        free(ptr)
+//    VERSION:        bysquare_version() -> *char (C heap, caller must free)
+//    CLEANUP:        bysquare_free(ptr)
 //
 // Configuration is passed as a bitflag integer (C.int):
 //    Bits 0-23:  Configuration flags (24 available)
@@ -37,6 +38,13 @@ package main
 /*
 #include <stdlib.h>
 #include <string.h>
+
+#define BYSQUARE_DEBURR         0x00000001
+#define BYSQUARE_VALIDATE       0x00000002
+#define BYSQUARE_VERSION_100    (0 << 24)
+#define BYSQUARE_VERSION_110    (1 << 24)
+#define BYSQUARE_VERSION_120    (2 << 24)
+#define BYSQUARE_CONFIG_DEFAULT (-1)
 */
 import "C"
 
@@ -56,8 +64,8 @@ var version = "dev"
 
 // Bitflags and configuration constants.
 const (
-	FlagDeburr   = 0b00000000_00000000_00000000_00000001 // Bit 0: Enable diacritics removal
-	FlagValidate = 0b00000000_00000000_00000000_00000010 // Bit 1: Enable input validation
+	FlagDeburr   = C.BYSQUARE_DEBURR                     // Bit 0: Enable diacritics removal
+	FlagValidate = C.BYSQUARE_VALIDATE                   // Bit 1: Enable input validation
 	MaskVersion  = 0b11111111_00000000_00000000_00000000 // Bits 24-31: Version field (uint8, 0-255)
 
 	// VersionShift is the bit position where version starts (high byte).

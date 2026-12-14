@@ -23,7 +23,7 @@
 				white-space: nowrap;
 				padding: 10px 0;
 				margin-bottom: 2rem;
-				border: 1px solid var(--border);
+				border: 1px solid #d0d7de;
 				border-radius: 4px;"
 		>
 		</div>
@@ -56,6 +56,8 @@
 	const encodedTextElement = document.getElementById("encodedText");
 	const canvas = document.getElementById("canvas");
 
+	let nextIndex = 0;
+
 	function createInputId(index) {
 		return `payment-${index}`;
 	}
@@ -70,9 +72,9 @@
 				width: 250px; 
 				margin: 10px; 
 				padding: 15px; 
-				border: 1px solid var(--border);
+				border: 1px solid #d0d7de;
 				border-radius: 4px;
-				background: var(--bg-alt);
+				background: #f6f8fa;
 			`;
 
 		card.innerHTML = `
@@ -83,7 +85,6 @@
 						name="amount" 
 						type="number" 
 						step="0.01" 
-						value="${defaultValue.amount || 100}" 
 						style="width: 100%; padding: 8px; margin-top: 5px;"
 					/>
 				</label>
@@ -92,7 +93,6 @@
 					<input 
 						name="iban" 
 						type="text" 
-						value="${defaultValue.iban || "SK9611000000002918599669"}" 
 						style="width: 100%; padding: 8px; margin-top: 5px;"
 					/>
 				</label>
@@ -101,7 +101,6 @@
 					<input 
 						name="variable" 
 						type="text" 
-						value="${defaultValue.variable || "123"}" 
 						style="width: 100%; padding: 8px; margin-top: 5px;"
 					/>
 				</label>
@@ -110,6 +109,10 @@
 					<button style="flex: 1; padding: 8px;">Delete</button>
 				</div>
 			`;
+
+		card.querySelector('input[name="amount"]').value = defaultValue.amount ?? 100;
+		card.querySelector('input[name="iban"]').value = defaultValue.iban ?? "SK9611000000002918599669";
+		card.querySelector('input[name="variable"]').value = defaultValue.variable ?? "123";
 
 		const [cloneButton, deleteButton] = card.querySelectorAll("button");
 		cloneButton.addEventListener("click", () => clonePayment(index));
@@ -131,8 +134,7 @@
 			variable: originalCard.querySelector('input[name="variable"]').value,
 		};
 
-		const newIndex = inputsContainer.children.length;
-		const newCard = createInputGroup(newIndex, values);
+		const newCard = createInputGroup(nextIndex++, values);
 		inputsContainer.appendChild(newCard);
 		generateBysquare();
 	}
@@ -188,9 +190,9 @@
 	}
 
 	function initialize() {
-		inputsContainer.appendChild(createInputGroup(0));
+		inputsContainer.appendChild(createInputGroup(nextIndex++));
 		inputsContainer.appendChild(
-			createInputGroup(1, {
+			createInputGroup(nextIndex++, {
 				amount: 200,
 				iban: "SK9611000000002918599669",
 				variable: "456",

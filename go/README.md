@@ -244,7 +244,7 @@ bysquare invoice encode invoice.json
 #### Invoice Decode
 
 ```bash
-bysquare invoice decode "10D80..."
+bysquare invoice decode "20084..."
 ```
 
 #### Auto-detect Decode
@@ -278,7 +278,7 @@ int bysquare_detect_type(char* qrString);
 void bysquare_free(char* ptr);
 
 // Get library version
-char* bysquare_version();
+char* bysquare_version(void);
 ```
 
 **Memory Management:**

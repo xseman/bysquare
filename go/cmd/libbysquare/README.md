@@ -105,7 +105,7 @@ void bysquare_free(char* ptr);
 // Get library version
 // Returns: Version string of the release the library was built from,
 //          or "dev" for a local build without -ldflags - caller must free
-char* bysquare_version();
+char* bysquare_version(void);
 ```
 
 ## Configuration
@@ -118,17 +118,18 @@ Pass an integer config value to `bysquare_pay_encode()` and
 - `config = <bitflags>` → custom configuration
 
 ```c
-// Feature flags (bits 0-23)
-#define BYSQUARE_DEBURR   0x00000001  // Bit 0: Remove diacritics (ľščťž -> lstz)
-#define BYSQUARE_VALIDATE 0x00000002  // Bit 1: Validate input before encoding
+// Feature flags (bits 0-23), also defined in the generated libbysquare.h
+#define BYSQUARE_DEBURR         0x00000001  // Bit 0: Remove diacritics (ľščťž -> lstz)
+#define BYSQUARE_VALIDATE       0x00000002  // Bit 1: Validate input before encoding
 
 // Version values (bits 24-31)
-#define BYSQUARE_VERSION_100 (0 << 24)  // v1.0.0 (released 2013-02-22)
-#define BYSQUARE_VERSION_110 (1 << 24)  // v1.1.0 (released 2015-06-24)
-#define BYSQUARE_VERSION_120 (2 << 24)  // v1.2.0 (released 2025-04-01)
+#define BYSQUARE_VERSION_100    (0 << 24)  // v1.0.0 (released 2013-02-22)
+#define BYSQUARE_VERSION_110    (1 << 24)  // v1.1.0 (released 2015-06-24)
+#define BYSQUARE_VERSION_120    (2 << 24)  // v1.2.0 (valid since 2025-10-09)
+#define BYSQUARE_CONFIG_DEFAULT (-1)
 
 // Usage examples:
-char* qr1 = bysquare_pay_encode(json, -1);  // Auto-defaults
+char* qr1 = bysquare_pay_encode(json, BYSQUARE_CONFIG_DEFAULT);
 char* qr2 = bysquare_pay_encode(json, 0);   // v1.0.0, no flags
 char* qr3 = bysquare_pay_encode(json, BYSQUARE_DEBURR | BYSQUARE_VERSION_110);
 ```

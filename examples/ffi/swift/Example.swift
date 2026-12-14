@@ -5,7 +5,7 @@ let libName = "libbysquare.so"
 #elseif os(macOS)
 let libName = "libbysquare.dylib"
 #else
-let libName = "libbysquare.dll"
+#error("Unsupported platform: dlopen is only available on Linux and macOS")
 #endif
 
 guard let lib = dlopen(libName, RTLD_NOW) else {

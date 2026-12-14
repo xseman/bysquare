@@ -25,7 +25,8 @@ public class Example {
     private static final int BYSQUARE_CONFIG_DEFAULT = -1;
 
     public static void main(String[] args) throws Throwable {
-        System.loadLibrary("bysquare");
+        boolean isWindows = System.getProperty("os.name", "").toLowerCase().contains("win");
+        System.loadLibrary(isWindows ? "libbysquare" : "bysquare");
 
         var linker = Linker.nativeLinker();
         var lookup = SymbolLookup.loaderLookup();

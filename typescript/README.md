@@ -30,7 +30,7 @@
 
 ## Installation
 
-### [npm](https://www.npmjs.com/package/bysquare)
+### [npm](https://npmjs.com/bysquare)
 
 ```sh
 $ npm install bysquare

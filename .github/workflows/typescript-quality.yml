@@ -7,7 +7,9 @@ on:
         paths:
             - "typescript/src/**"
             - "typescript/package.json"
+            - "typescript/bun.lock"
             - "typescript/tsconfig.json"
+            - "typescript/tsconfig.tests.json"
             - "go/pkg/bysquare/internal/field/testdata/validations.json"
             - ".github/workflows/typescript-quality.yml"
     push:
@@ -16,7 +18,9 @@ on:
         paths:
             - "typescript/src/**"
             - "typescript/package.json"
+            - "typescript/bun.lock"
             - "typescript/tsconfig.json"
+            - "typescript/tsconfig.tests.json"
             - "go/pkg/bysquare/internal/field/testdata/validations.json"
             - ".github/workflows/typescript-quality.yml"
     workflow_dispatch:
@@ -46,11 +50,15 @@ jobs:
 
             - name: install
               working-directory: ./typescript
-              run: bun install
+              run: bun install --frozen-lockfile
 
             - name: typecheck
               working-directory: ./typescript
               run: bun run typecheck
+
+            - name: build
+              working-directory: ./typescript
+              run: bun run build
 
             - name: test
               working-directory: ./typescript
@@ -77,7 +85,7 @@ jobs:
 
             - name: install
               working-directory: ./typescript
-              run: bun install
+              run: bun install --frozen-lockfile
 
             - name: format check
               working-directory: ./typescript

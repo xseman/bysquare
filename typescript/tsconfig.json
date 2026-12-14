@@ -115,5 +115,9 @@
     },
 	"include": [
 		"src/**/*",
+	],
+	"exclude": [
+		"src/**/*_test.ts",
+		"src/**/testdata/**",
 	]
 }

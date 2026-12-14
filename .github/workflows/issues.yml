@@ -19,6 +19,8 @@ jobs:
                   repo-token: ${{ secrets.GITHUB_TOKEN }}
                   days-before-issue-stale: ${{ env.DAYS_BEFORE_STALE }}
                   days-before-issue-close: ${{ env.DAYS_BEFORE_CLOSE }}
+                  days-before-pr-stale: -1
+                  days-before-pr-close: -1
                   remove-stale-when-updated: true
                   exempt-all-assignees: true
                   exempt-issue-labels: good first issue,help wanted,bank

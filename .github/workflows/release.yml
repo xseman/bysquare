@@ -35,6 +35,7 @@ permissions:
 jobs:
     release-please:
         name: Release Please
+        if: github.event_name == 'push'
         runs-on: ubuntu-latest
         outputs:
             typescript_release_created: ${{ steps.release.outputs['typescript--release_created'] }}
@@ -52,13 +53,15 @@ jobs:
     typescript-publish:
         name: Publish TypeScript Package
         needs: [release-please]
-        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.typescript_release_created) || (github.event_name == 'workflow_dispatch' && inputs.typescript_release == true) }}
+        if: ${{ always() && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.typescript_release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.typescript_release == true)) }}
         runs-on: ubuntu-latest
         permissions:
             contents: read
             id-token: write
         steps:
             - uses: actions/checkout@v6
+              with:
+                  ref: ${{ needs.release-please.outputs.typescript_tag_name || inputs.typescript_tag }}
             - uses: oven-sh/setup-bun@v2
 
             # No registry-url on purpose, it writes an _authToken line into
@@ -88,7 +91,7 @@ jobs:
     go-build:
         name: Build Go Artifacts
         needs: release-please
-        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.go_release_created) || (github.event_name == 'workflow_dispatch' && inputs.go_release == true) }}
+        if: ${{ always() && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.go_release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.go_release == true)) }}
         runs-on: ${{ matrix.os }}
         strategy:
             matrix:
@@ -113,10 +116,12 @@ jobs:
                       goarch: arm64
         steps:
             - uses: actions/checkout@v6
+              with:
+                  ref: ${{ needs.release-please.outputs.go_tag_name || inputs.go_tag }}
 
             - uses: actions/setup-go@v6
               with:
-                  go-version: "stable"
+                  go-version-file: go/go.mod
                   cache-dependency-path: go/go.sum
 
             - name: Install cross-compilation tools
@@ -174,7 +179,7 @@ jobs:
     go-upload:
         name: Upload Go Release Assets
         needs: [release-please, go-build]
-        if: ${{ (github.event_name == 'push' && needs.release-please.outputs.go_release_created) || (github.event_name == 'workflow_dispatch' && inputs.go_release == true) }}
+        if: ${{ always() && needs.go-build.result == 'success' && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.go_release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.go_release == true)) }}
         runs-on: ubuntu-latest
         steps:
             - uses: actions/download-artifact@v8

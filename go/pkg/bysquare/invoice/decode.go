@@ -14,7 +14,7 @@ import (
 //
 // Field order follows the specification (40 + N*5 fields).
 func deserialize(tabString string, documentType InvoiceDocumentType) DataModel {
-	data := strings.Split(tabString, "	")
+	data := strings.Split(tabString, "\t")
 	i := 0
 
 	next := func() string {
@@ -99,7 +99,8 @@ func deserialize(tabString string, documentType InvoiceDocumentType) DataModel {
 	lineItemEanCode := next()
 	linePeriodFrom := next()
 	linePeriodTo := next()
-	lineQuantity := nextFloat()
+	lineQuantityStr := next()
+	lineQuantity := field.ParseFloat(lineQuantityStr)
 
 	hasSingleLine := lineOrderID != "" ||
 		lineDeliveryNoteID != "" ||
@@ -107,7 +108,7 @@ func deserialize(tabString string, documentType InvoiceDocumentType) DataModel {
 		lineItemEanCode != "" ||
 		linePeriodFrom != "" ||
 		linePeriodTo != "" ||
-		lineQuantity != 0
+		lineQuantityStr != ""
 
 	if hasSingleLine {
 		model.SingleInvoiceLine = &SingleInvoiceLine{

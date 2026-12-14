@@ -73,7 +73,7 @@ func deserialize(tabString string) (DataModel, error) {
 			periodicity := Periodicity(next())
 			lastDate := next()
 
-			if payment.Type == PaymentOptionsStandingOrder {
+			if payment.Type&PaymentOptionsStandingOrder != 0 {
 				payment.Day = Day(day)
 				payment.Month = Month(month)
 				payment.Periodicity = periodicity
@@ -93,7 +93,7 @@ func deserialize(tabString string) (DataModel, error) {
 			maxAmount := field.ParseFloat(next())
 			validTillDate := next()
 
-			if payment.Type == PaymentOptionsDirectDebit {
+			if payment.Type&PaymentOptionsDirectDebit != 0 {
 				payment.DirectDebitScheme = DirectDebitScheme(scheme)
 				payment.DirectDebitType = DirectDebitType(ddType)
 				payment.DdVariableSymbol = ddVariableSymbol

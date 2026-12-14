@@ -181,6 +181,7 @@ func TestValidateSimplePaymentAmount(t *testing.T) {
 		{"infinite amount", payment(PaymentOptionsPaymentOrder, math.Inf(1), 0), "payments[0].amount"},
 		{"amount longer than 15 characters", payment(PaymentOptionsPaymentOrder, 9_999_999_999_999_999, 0), "payments[0].amount"},
 		{"negative maxAmount of a direct debit", payment(PaymentOptionsDirectDebit, 100, -1), "payments[0].maxAmount"},
+		{"negative maxAmount of a combined direct debit", payment(PaymentOptionsPaymentOrder|PaymentOptionsDirectDebit, 100, -1), "payments[0].maxAmount"},
 	}
 
 	for _, tt := range tests {

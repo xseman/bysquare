@@ -146,6 +146,12 @@ export function isValidIban(iban: string): boolean {
 		return false;
 	}
 
+	// ISO 13616 MOD 97-10 check digits are 98 - (n mod 97), strictly 02..98.
+	const checkDigits = electronic.substring(2, 4);
+	if (checkDigits < "02" || checkDigits > "98") {
+		return false;
+	}
+
 	// The checksum reads the IBAN with its first four characters moved to the
 	// end and each letter as two digits, A as 10 up to Z as 35.
 	const rearranged = electronic.substring(4) + electronic.substring(0, 4);

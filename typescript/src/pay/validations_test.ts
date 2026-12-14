@@ -326,4 +326,33 @@ describe("permissive validation behavior", () => {
 
 		expect(() => validateDataModel(dataModel)).not.toThrow();
 	});
+
+	test("validates extension fields on combined payment options", () => {
+		const badStandingOrder = buildDataModel({
+			payments: [{
+				type: 3,
+				currencyCode: "EUR",
+				bankAccounts: [{ iban: TEST_IBANS.SK_VALID }],
+				beneficiary: { name: "Test" },
+				periodicity: "m",
+				lastDate: "invalid",
+			}],
+		});
+		const badDirectDebit = buildDataModel({
+			payments: [{
+				type: 5,
+				currencyCode: "EUR",
+				bankAccounts: [{ iban: TEST_IBANS.SK_VALID }],
+				beneficiary: { name: "Test" },
+				maxAmount: -10,
+			}],
+		});
+
+		expect(() => validateDataModel(badStandingOrder)).toThrow(
+			expect.objectContaining({ path: "payments[0].lastDate" }),
+		);
+		expect(() => validateDataModel(badDirectDebit)).toThrow(
+			expect.objectContaining({ path: "payments[0].maxAmount" }),
+		);
+	});
 });

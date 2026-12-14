@@ -20,6 +20,8 @@ var errorMessages = struct {
 	TaxCategorySummariesEmpty string
 	ClassifiedTaxCategory     string
 	FiniteNumber              string
+	PositiveNumber            string
+	PaymentMeans              string
 	Date                      string
 	PeriodDateConsistency     string
 	NumberOfInvoiceLines      string
@@ -34,10 +36,14 @@ var errorMessages = struct {
 	TaxCategorySummariesEmpty: "At least one tax category summary is required.",
 	ClassifiedTaxCategory:     "classifiedTaxCategory must be a number in range [0, 1].",
 	FiniteNumber:              "Field must be a finite number.",
+	PositiveNumber:            "Field must be a positive number.",
+	PaymentMeans:              "paymentMeans must be an integer in range [0, 127].",
 	Date:                      "Invalid date. Make sure YYYYMMDD format is used.",
 	PeriodDateConsistency:     "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
 	NumberOfInvoiceLines:      "numberOfInvoiceLines must be a whole number, not negative.",
 }
+
+const maxPaymentMeans PaymentMean = 0x7F
 
 var currencyCodeRegex = regexp.MustCompile(`^[A-Z]{3}$`)
 
@@ -138,6 +144,20 @@ func ValidateDataModel(model DataModel) error {
 		}
 	}
 
+	if hasCurrRate && model.CurrRate < 0 {
+		return &bysquare.ValidationError{
+			Message: errorMessages.PositiveNumber,
+			Path:    "currRate",
+		}
+	}
+
+	if hasRefRate && model.ReferenceCurrRate < 0 {
+		return &bysquare.ValidationError{
+			Message: errorMessages.PositiveNumber,
+			Path:    "referenceCurrRate",
+		}
+	}
+
 	// Supplier party
 	if err := validateRequired(model.SupplierParty.PartyName, "supplierParty.partyName"); err != nil {
 		return err
@@ -234,6 +254,13 @@ func ValidateDataModel(model DataModel) error {
 
 	if err := validateFinite(model.MonetarySummary.PaidDepositsAmount, "monetarySummary.paidDepositsAmount"); err != nil {
 		return err
+	}
+
+	if model.PaymentMeans > maxPaymentMeans {
+		return &bysquare.ValidationError{
+			Message: errorMessages.PaymentMeans,
+			Path:    "paymentMeans",
+		}
 	}
 
 	return nil

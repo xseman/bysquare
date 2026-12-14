@@ -33,19 +33,19 @@
  */
 
 /**
- * Encodes multiple classifier options into a single number by summing their
- * values.
+ * Combines multiple classifier bit-flag options into a single number using
+ * bitwise OR.
  *
  * @example
  * // Encode January + July + October months
  * const encoded = encodeOptions([Month.January, Month.July, Month.October]);
  * // Result: 577 (1 + 64 + 512)
  *
- * @param options Array of classifier values to sum
- * @returns Sum of classifier values
+ * @param options Array of classifier values to combine
+ * @returns Combined bitmask of classifier values
  */
 export function encodeOptions(options: number[]): number {
-	return options.reduce((sum, option) => sum + option, 0);
+	return options.reduce((mask, option) => mask | option, 0);
 }
 
 /**

@@ -431,7 +431,7 @@ console.log(invoice.supplierParty.partyName);
 - `documentType` must be an integer in range [0, 4]
 - `invoiceId`, `issueDate` and `monetarySummary` are required
 - Every decimal field must be a finite number (no `NaN` or `Infinity`)
-- `paymentMeans` must be a non-negative integer
+- `paymentMeans` must be an integer in range [0, 127]
 - `localCurrencyCode` must be a 3-letter uppercase code (ISO 4217)
 - Foreign currency fields (`foreignCurrencyCode`, `currRate`, `referenceCurrRate`)
   must all be present or all absent, and a zero rate counts as absent

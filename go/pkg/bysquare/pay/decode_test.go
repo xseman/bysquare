@@ -2,6 +2,7 @@ package pay
 
 import (
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/xseman/bysquare/go/pkg/bysquare"
@@ -143,6 +144,48 @@ func TestRoundTrip(t *testing.T) {
 			},
 		},
 		{
+			name: "combined payment order and standing order",
+			model: DataModel{
+				Payments: []Payment{{
+					Type: PaymentOptionsPaymentOrder | PaymentOptionsStandingOrder,
+					SimplePayment: SimplePayment{
+						Amount:       50,
+						CurrencyCode: CurrencyEUR,
+						BankAccounts: []BankAccount{
+							{IBAN: "SK9611000000002918599669"},
+						},
+						Beneficiary: Beneficiary{Name: "Test"},
+					},
+					Day:         15,
+					Month:       MonthJanuary,
+					Periodicity: PeriodicityMonthly,
+					LastDate:    "20251231",
+				}},
+			},
+		},
+		{
+			name: "combined payment order and direct debit",
+			model: DataModel{
+				Payments: []Payment{{
+					Type: PaymentOptionsPaymentOrder | PaymentOptionsDirectDebit,
+					SimplePayment: SimplePayment{
+						Amount:       75,
+						CurrencyCode: CurrencyEUR,
+						BankAccounts: []BankAccount{
+							{IBAN: "SK9611000000002918599669"},
+						},
+						Beneficiary: Beneficiary{Name: "Test"},
+					},
+					DirectDebitScheme: DirectDebitSchemeSepa,
+					DirectDebitType:   DirectDebitTypeRecurrent,
+					MandateID:         "MANDATE-2",
+					CreditorID:        "CRED-2",
+					MaxAmount:         250,
+					ValidTillDate:     "20261231",
+				}},
+			},
+		},
+		{
 			name: "multiple bank accounts",
 			model: DataModel{
 				Payments: []Payment{{
@@ -173,33 +216,8 @@ func TestRoundTrip(t *testing.T) {
 				t.Fatalf("Decode() error: %v", err)
 			}
 
-			if decoded.InvoiceID != tt.model.InvoiceID {
-				t.Errorf("InvoiceID: got %q, want %q", decoded.InvoiceID, tt.model.InvoiceID)
-			}
-
-			if len(decoded.Payments) != len(tt.model.Payments) {
-				t.Fatalf("Payments count: got %d, want %d", len(decoded.Payments), len(tt.model.Payments))
-			}
-
-			for i := range tt.model.Payments {
-				got := decoded.Payments[i]
-				want := tt.model.Payments[i]
-
-				if got.Type != want.Type {
-					t.Errorf("payment[%d].Type: got %d, want %d", i, got.Type, want.Type)
-				}
-
-				if got.Amount != want.Amount {
-					t.Errorf("payment[%d].Amount: got %v, want %v", i, got.Amount, want.Amount)
-				}
-
-				if got.CurrencyCode != want.CurrencyCode {
-					t.Errorf("payment[%d].CurrencyCode: got %q, want %q", i, got.CurrencyCode, want.CurrencyCode)
-				}
-
-				if len(got.BankAccounts) != len(want.BankAccounts) {
-					t.Errorf("payment[%d].BankAccounts count: got %d, want %d", i, len(got.BankAccounts), len(want.BankAccounts))
-				}
+			if !reflect.DeepEqual(decoded, tt.model) {
+				t.Errorf("round trip mismatch\n got %+v\nwant %+v", decoded, tt.model)
 			}
 		})
 	}

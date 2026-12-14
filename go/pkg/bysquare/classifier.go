@@ -2,7 +2,7 @@ package bysquare
 
 import "math/bits"
 
-// EncodeOptions encodes multiple classifier options by summing their values.
+// EncodeOptions combines multiple classifier bit-flag options using bitwise OR.
 //
 // This is used for encoding bit-flag fields like months in standing orders,
 // where each option is one bit (Appendix A, Table 10):
@@ -35,18 +35,18 @@ import "math/bits"
 //
 //	// Encode January + July + October months
 //	encoded := EncodeOptions([]uint16{
-//	    uint16(MonthJanuary),
-//	    uint16(MonthJuly),
-//	    uint16(MonthOctober),
+//	    uint16(pay.MonthJanuary),
+//	    uint16(pay.MonthJuly),
+//	    uint16(pay.MonthOctober),
 //	})
 //	// Result: 577 (1 + 64 + 512)
 func EncodeOptions(options []uint16) uint16 {
-	var sum uint16
+	var mask uint16
 	for _, option := range options {
-		sum += option
+		mask |= option
 	}
 
-	return sum
+	return mask
 }
 
 // DecodeOptions decodes a summed value back to individual options.

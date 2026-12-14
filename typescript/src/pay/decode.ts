@@ -14,7 +14,6 @@ import * as lzma from "../lzma.js";
 import { Version } from "../types.js";
 import {
 	BankAccount,
-	CurrencyCode,
 	DataModel,
 	type DirectDebit,
 	Payment,
@@ -96,7 +95,7 @@ export function deserialize(tabString: string): DataModel {
 		// Payment fields
 		const type = Number(next()) as PaymentOptions;
 		const amount = decodeNumber(next());
-		const currencyCode = next() ?? CurrencyCode.EUR;
+		const currencyCode = next() ?? "";
 		const paymentDueDate = decodeString(next());
 		const variableSymbol = decodeString(next());
 		const constantSymbol = decodeString(next());
@@ -141,7 +140,7 @@ export function deserialize(tabString: string): DataModel {
 			const periodicity = decodeString(next()) as Periodicity;
 			const lastDate = decodeString(next());
 
-			if (type === PaymentOptions.StandingOrder) {
+			if ((type & PaymentOptions.StandingOrder) !== 0) {
 				payment = {
 					...payment,
 					day: day,
@@ -167,7 +166,7 @@ export function deserialize(tabString: string): DataModel {
 			const maxAmount = decodeNumber(next());
 			const validTillDate = decodeString(next());
 
-			if (type === PaymentOptions.DirectDebit) {
+			if ((type & PaymentOptions.DirectDebit) !== 0) {
 				payment = {
 					...payment,
 					directDebitScheme: directDebitScheme,

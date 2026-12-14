@@ -16,11 +16,14 @@ const ErrorMessages = {
 	TaxCategorySummariesEmpty: "At least one tax category summary is required.",
 	ClassifiedTaxCategory: "classifiedTaxCategory must be a number in range [0, 1].",
 	FiniteNumber: "Field must be a finite number.",
-	PaymentMeans: "paymentMeans must be a non-negative integer.",
+	PositiveNumber: "Field must be a positive number.",
+	PaymentMeans: "paymentMeans must be an integer in range [0, 127].",
 	Date: "Invalid date. Make sure YYYYMMDD format is used.",
 	PeriodDateConsistency: "Both periodFromDate and periodToDate must be set together, and periodFromDate must not be after periodToDate.",
 	NumberOfInvoiceLines: "numberOfInvoiceLines must be a whole number, not negative.",
 } as const;
+
+const MAX_PAYMENT_MEANS = 0x7F;
 
 const CURRENCY_CODE_REGEX = /^[A-Z]{3}$/;
 
@@ -76,6 +79,14 @@ export function validateDataModel(model: DataModel): void {
 		throw new ValidationError(ErrorMessages.CurrencyCode, "foreignCurrencyCode");
 	}
 
+	if (hasCurrRate && model.currRate! < 0) {
+		throw new ValidationError(ErrorMessages.PositiveNumber, "currRate");
+	}
+
+	if (hasRefRate && model.referenceCurrRate! < 0) {
+		throw new ValidationError(ErrorMessages.PositiveNumber, "referenceCurrRate");
+	}
+
 	// Supplier party
 	validateRequired(model.supplierParty, "supplierParty");
 	validateRequired(model.supplierParty.partyName, "supplierParty.partyName");
@@ -113,8 +124,8 @@ export function validateDataModel(model: DataModel): void {
 	validateRequired(model.customerParty.partyName, "customerParty.partyName");
 
 	// Invoice line choice
-	const hasLineCount = model.numberOfInvoiceLines !== undefined;
-	const hasSingleLine = model.singleInvoiceLine !== undefined;
+	const hasLineCount = model.numberOfInvoiceLines != null;
+	const hasSingleLine = model.singleInvoiceLine != null;
 	if (hasLineCount === hasSingleLine) {
 		throw new ValidationError(ErrorMessages.InvoiceLineChoice, "numberOfInvoiceLines");
 	}
@@ -194,7 +205,7 @@ export function validateDataModel(model: DataModel): void {
 
 	if (
 		model.paymentMeans !== undefined
-		&& (!Number.isSafeInteger(model.paymentMeans) || model.paymentMeans < 0)
+		&& (!Number.isSafeInteger(model.paymentMeans) || model.paymentMeans < 0 || model.paymentMeans > MAX_PAYMENT_MEANS)
 	) {
 		throw new ValidationError(ErrorMessages.PaymentMeans, "paymentMeans");
 	}

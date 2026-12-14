@@ -44,6 +44,11 @@ func TestEncodeOptions(t *testing.T) {
 			options:  []uint16{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048},
 			expected: 4095, // All 12 bits set
 		},
+		{
+			name:     "duplicate months deduplicated",
+			options:  []uint16{monthJanuary, monthJanuary, monthJuly},
+			expected: monthJanuary | monthJuly,
+		},
 	}
 
 	for _, tc := range testCases {

@@ -49,6 +49,12 @@ describe("classifier", () => {
 			const result = encodeOptions([]);
 			expect(result).toBe(0);
 		});
+
+		test("deduplicates repeated options via bitwise OR", () => {
+			const result = encodeOptions([Month.January, Month.January, Month.July]);
+
+			expect(result).toBe(Month.January | Month.July);
+		});
 	});
 
 	describe("decodeOptions", () => {

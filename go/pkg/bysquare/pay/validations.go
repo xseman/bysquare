@@ -49,7 +49,7 @@ func ValidateSimplePayment(simplePayment Payment, path string, version bysquare.
 		return &bysquare.ValidationError{Message: errorMessages.Amount, Path: path + ".amount"}
 	}
 
-	if simplePayment.Type == PaymentOptionsDirectDebit && !field.IsValidAmount(simplePayment.MaxAmount) {
+	if simplePayment.Type&PaymentOptionsDirectDebit != 0 && !field.IsValidAmount(simplePayment.MaxAmount) {
 		return &bysquare.ValidationError{Message: errorMessages.Amount, Path: path + ".maxAmount"}
 	}
 
@@ -61,13 +61,13 @@ func ValidateSimplePayment(simplePayment Payment, path string, version bysquare.
 		return &bysquare.ValidationError{Message: errorMessages.Date, Path: path + ".paymentDueDate"}
 	}
 
-	if simplePayment.Type == PaymentOptionsStandingOrder &&
+	if simplePayment.Type&PaymentOptionsStandingOrder != 0 &&
 		simplePayment.LastDate != "" &&
 		!field.IsValidDate(simplePayment.LastDate) {
 		return &bysquare.ValidationError{Message: errorMessages.Date, Path: path + ".lastDate"}
 	}
 
-	if simplePayment.Type == PaymentOptionsDirectDebit &&
+	if simplePayment.Type&PaymentOptionsDirectDebit != 0 &&
 		simplePayment.ValidTillDate != "" &&
 		!field.IsValidDate(simplePayment.ValidTillDate) {
 		return &bysquare.ValidationError{Message: errorMessages.Date, Path: path + ".validTillDate"}

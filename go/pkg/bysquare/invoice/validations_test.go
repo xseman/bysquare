@@ -336,6 +336,40 @@ func TestValidateDataModel(t *testing.T) {
 			}(),
 			wantErr: true,
 		},
+		{
+			name: "negative currRate",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.ForeignCurrencyCode = "USD"
+				m.CurrRate = -1.1
+				m.ReferenceCurrRate = 1
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "negative referenceCurrRate",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.ForeignCurrencyCode = "USD"
+				m.CurrRate = 1.1
+				m.ReferenceCurrRate = -1
+
+				return m
+			}(),
+			wantErr: true,
+		},
+		{
+			name: "paymentMeans above 0x7F",
+			model: func() DataModel {
+				m := minimalInvoice()
+				m.PaymentMeans = PaymentMean(0x80)
+
+				return m
+			}(),
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {

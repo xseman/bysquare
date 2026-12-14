@@ -402,4 +402,66 @@ describe("decode field consumption alignment", () => {
 		expect(result.payments[0].type).toBe(1);
 		expect(result.payments[0].beneficiary.name).toBe("Test Beneficiary");
 	});
+
+	test("round-trips combined payment options (PaymentOrder | StandingOrder)", () => {
+		const data = buildDataModel({
+			payments: [{
+				type: 3,
+				amount: 50,
+				currencyCode: "EUR",
+				bankAccounts: [{ iban: TEST_IBANS.SK_VALID }],
+				beneficiary: { name: "Test" },
+				day: 15,
+				month: 1,
+				periodicity: "m",
+				lastDate: "20261231",
+			}],
+		});
+
+		const decoded = decode(encode(data));
+
+		expect(decoded.payments[0]).toMatchObject({
+			type: 3,
+			day: 15,
+			month: 1,
+			periodicity: "m",
+			lastDate: "20261231",
+		});
+	});
+
+	test("round-trips combined payment options (PaymentOrder | DirectDebit)", () => {
+		const data = buildDataModel({
+			payments: [{
+				type: 5,
+				amount: 75,
+				currencyCode: "EUR",
+				bankAccounts: [{ iban: TEST_IBANS.SK_VALID }],
+				beneficiary: { name: "Test" },
+				directDebitScheme: 1,
+				directDebitType: 1,
+				mandateId: "MANDATE-1",
+				creditorId: "CRED-1",
+				maxAmount: 100,
+				validTillDate: "20261231",
+			}],
+		});
+
+		const decoded = decode(encode(data));
+
+		expect(decoded.payments[0]).toMatchObject({
+			type: 5,
+			directDebitScheme: 1,
+			directDebitType: 1,
+			mandateId: "MANDATE-1",
+			creditorId: "CRED-1",
+			maxAmount: 100,
+			validTillDate: "20261231",
+		});
+	});
+
+	test("decodes missing currencyCode on truncated payload as empty string", () => {
+		const result = deserialize("\t1\t1");
+
+		expect(result.payments[0].currencyCode).toBe("");
+	});
 });

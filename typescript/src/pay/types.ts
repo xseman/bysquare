@@ -510,12 +510,27 @@ export type DirectDebit = SimplePayment & {
 	validTillDate?: string;
 };
 
+type StandingOrderFields = Omit<StandingOrder, keyof SimplePayment | "type">;
+
+type DirectDebitFields = Omit<DirectDebit, keyof SimplePayment | "type">;
+
+/**
+ * Combined payment options (e.g. PaymentOrder | StandingOrder = 3).
+ *
+ * @see 2.1.
+ * @see Appendix A, Table 11
+ */
+export type CombinedPayment =
+	| (SimplePayment & StandingOrderFields & { type: 3; })
+	| (SimplePayment & DirectDebitFields & { type: 5; })
+	| (SimplePayment & StandingOrderFields & DirectDebitFields & { type: 6 | 7; });
+
 /**
  * Data for a single payment order.
  *
  * @see 4.
  */
-export type Payment = PaymentOrder | StandingOrder | DirectDebit;
+export type Payment = PaymentOrder | StandingOrder | DirectDebit | CombinedPayment;
 
 /**
  * PAY by square data model.

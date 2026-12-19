@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.1](https://github.com/xseman/bysquare/compare/typescript/v4.2.0...typescript/v4.2.1) (2026-12-19)
+
+
+### Build System
+
+* move to Bun 1.5 and TypeScript 7.1.2 ([#186](https://github.com/xseman/bysquare/issues/186)) ([002f20e](https://github.com/xseman/bysquare/commit/002f20e40997d55807f03b4979fb7319d4759d12))
+
 ## [4.2.0](https://github.com/xseman/bysquare/compare/typescript/v4.1.4...typescript/v4.2.0) (2026-12-14)
 
 

@@ -6,7 +6,7 @@ The npm package and CLI. Read `README.md` for the API.
 
 ```sh
 bun run test            # bun test src/ with coverage
-bun run typecheck       # tsc --noEmit
+bun run typecheck       # bun check
 bun run fmt             # dprint fmt
 bun run build           # tsc --build into lib/
 bun test src/pay/encode_test.ts

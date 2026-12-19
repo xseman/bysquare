@@ -24,7 +24,7 @@
 		"fmt": "dprint fmt",
 		"fmt:check": "dprint check",
 		"typecheck": "bun check",
-		"test": "bun test src/ --coverage --coverage-reporter=text --coverage-reporter=lcov --concurrent",
+		"test": "bun test src/ --coverage-reporter=text --coverage-reporter=lcov --concurrent",
 		"test:watch": "bun test src/ --watch --coverage --concurrent"
 	},
 	"dependencies": {
